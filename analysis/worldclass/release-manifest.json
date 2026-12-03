@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "release_id": "20261203T204011Z-ba794d1665e8-94545e283596",
-  "generated_at_utc": "2026-12-03T20:40:11Z",
-  "source_commit": "ba794d1665e8351a9a9009d8591948a2a5b41580",
-  "release_content_sha256": "94545e283596e910fdf646c87fff44bd68ae45518333a960ceb6e7204f65cc5b",
+  "release_id": "20261203T204503Z-7d43a653cd18-1c1f2834e8dd",
+  "generated_at_utc": "2026-12-03T20:45:03Z",
+  "source_commit": "7d43a653cd18331b0d08b11d0031e80a0cb02b92",
+  "release_content_sha256": "1c1f2834e8ddd099349f0df22b0671174fc940684eb254931ec3654b22de8cbc",
   "publish_contract": {
     "strategy": "single-commit-gh-pages",
     "atomic_publish_unit": "validated publish tree",
@@ -36,8 +36,8 @@
     },
     {
       "path": "model_output/macro_liquidity_expansion.json",
-      "bytes": 22447,
-      "sha256": "dc73c0824654970e3fea14035ae5c7a030f1961d9b43bcb7685e4403126952c1"
+      "bytes": 22446,
+      "sha256": "9ecfad300317921f034e8a42f893c55f25e18b83d3b3c6b058f2d699f327214b"
     },
     {
       "path": "worldclass/app.js",
@@ -52,12 +52,12 @@
     {
       "path": "worldclass/backtest.json",
       "bytes": 58593,
-      "sha256": "237437be1f20688fc8727a29daa6af0de32dd8574fa7750969b0c3fe4381991f"
+      "sha256": "e0cba3711996669ef79d06fdd3c5ebf33a1a2c8a1159f76a2acd087d6ae6d36e"
     },
     {
       "path": "worldclass/base.json",
       "bytes": 4518145,
-      "sha256": "e5a52dc87609845899fa000ec285bae8f4bff65b336d3d33031b926fc1ee8ff0"
+      "sha256": "a6b10f9a1678e2118cb7942451f237a51dc2f2cdb68a9195351188e1e0496f7d"
     },
     {
       "path": "worldclass/bootstrap.65e482bdb335.js",
@@ -87,17 +87,17 @@
     {
       "path": "worldclass/cot-cross-market-v2.json",
       "bytes": 85239,
-      "sha256": "e4acdb41bd97c8e7310d8934297a52a07f827c7dfd02616a2c8aef9307521642"
+      "sha256": "29842eba75f3af4ad77645c07e419e45feb954ba953e69cd6ec3bb6c459a78a0"
     },
     {
       "path": "worldclass/cot-cross-market.json",
       "bytes": 85239,
-      "sha256": "e4acdb41bd97c8e7310d8934297a52a07f827c7dfd02616a2c8aef9307521642"
+      "sha256": "29842eba75f3af4ad77645c07e419e45feb954ba953e69cd6ec3bb6c459a78a0"
     },
     {
       "path": "worldclass/cot-current-state.json",
       "bytes": 81391,
-      "sha256": "94d7d8a1b698a7f00e43ae35496b86c914caef1f045c09554420a373675962c6"
+      "sha256": "4a8004b0b458754f7d48b6d6bc327dd368ad61165044a318bf86872397301efb"
     },
     {
       "path": "worldclass/cot-edge-registry-v2.json",
@@ -147,7 +147,7 @@
     {
       "path": "worldclass/cot-research-provenance.json",
       "bytes": 1563,
-      "sha256": "7aea67024d8b359fb0ded973c008424ab450b182019621e27bd2ef562f9cf1c2"
+      "sha256": "ffe3c5862e884a2aed18a4e18573932e1d2870ba8753ed7a00530e83809949a5"
     },
     {
       "path": "worldclass/cot-threshold-candidates.json",
@@ -242,7 +242,7 @@
     {
       "path": "worldclass/live-track-record.json",
       "bytes": 917638,
-      "sha256": "0bf932271cb27aafca5a1da0adf891bae4684c80d1757fa66743f85b503f3f6c"
+      "sha256": "17b917e71f81ac1980ad975553f34ba2d8e05cb76c3fb01b0fcb0d0cff59ab30"
     },
     {
       "path": "worldclass/macro-control-fallback.js",
@@ -277,7 +277,7 @@
     {
       "path": "worldclass/metals.json",
       "bytes": 621697,
-      "sha256": "c964f7040b5c64c7d699b9c45a9af14c33b9bd52b065f03b94544b8f03858613"
+      "sha256": "0ef4aa6a63909629a41a4d9649603c8c5a9dc3d07ff2c5ecc53a4abb900618bd"
     },
     {
       "path": "worldclass/mobile-ux-runtime.js",
@@ -296,13 +296,13 @@
     },
     {
       "path": "worldclass/regime_backtest.json",
-      "bytes": 1097609,
-      "sha256": "1dac2a1e9c8378e434719fd0038e4a5769e45e5f43e1fdc0de12b36dd9f56e95"
+      "bytes": 1097606,
+      "sha256": "3204a1e90b0e978ef2bbc14235db9f9eecb7b26cbbe01a85f25092db7359729e"
     },
     {
       "path": "worldclass/release-status.json",
       "bytes": 4312,
-      "sha256": "989c555937d4f875d41f67184d112fe9a3b3951ce859e24ce3e5b6c79cca95e4"
+      "sha256": "f8fc7985bf66788247e6c8df0ffb39d520afb1fd33804b2a28b1d1f2c2544493"
     },
     {
       "path": "worldclass/report-taxonomy.css",
