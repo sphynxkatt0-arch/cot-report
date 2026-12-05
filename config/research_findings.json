@@ -1,0 +1,265 @@
+{
+  "nq": {
+    "same_week": {
+      "asset_mgr": 0.284,
+      "lev_money": -0.26,
+      "other_reportable": 0.106,
+      "non_reportable": -0.268
+    },
+    "forward": {
+      "asset_mgr": {
+        "1w": -0.023,
+        "4w": -0.022,
+        "13w": -0.025,
+        "26w": 0.059,
+        "52w": 0.169
+      },
+      "lev_money": {
+        "1w": -0.008,
+        "4w": 0.003,
+        "13w": 0.029,
+        "26w": 0.041,
+        "52w": 0.034
+      },
+      "other_reportable": {
+        "1w": -0.037,
+        "4w": -0.069,
+        "13w": -0.132,
+        "26w": -0.144,
+        "52w": -0.083
+      },
+      "non_reportable": {
+        "1w": -0.025,
+        "4w": -0.013,
+        "13w": 0.048,
+        "26w": 0.095,
+        "52w": 0.033
+      }
+    },
+    "extremes": {
+      "best": [
+        {
+          "signal": "Other Reportable bottom 10% net/OI",
+          "category": "other_reportable",
+          "side": "bottom",
+          "13w": 8.03,
+          "26w": 16.05,
+          "52w": 31.09
+        },
+        {
+          "signal": "Leveraged Money top 10% net/OI",
+          "category": "lev_money",
+          "side": "top",
+          "13w": 5.75,
+          "26w": 12.39,
+          "52w": 25.35
+        },
+        {
+          "signal": "Asset Manager top 10% net/OI",
+          "category": "asset_mgr",
+          "side": "top",
+          "13w": 5.34,
+          "26w": 11.44,
+          "52w": 21.02
+        },
+        {
+          "signal": "Asset Manager bottom 10% net/OI",
+          "category": "asset_mgr",
+          "side": "bottom",
+          "13w": 5.3,
+          "26w": 9.84,
+          "52w": 15.87
+        }
+      ],
+      "worst": [
+        {
+          "signal": "Leveraged Money bottom 10% net/OI",
+          "category": "lev_money",
+          "side": "bottom",
+          "13w": 2.0,
+          "26w": 6.6,
+          "52w": 18.04
+        },
+        {
+          "signal": "Non-reportable bottom 10% net/OI",
+          "category": "non_reportable",
+          "side": "bottom",
+          "13w": 2.48,
+          "26w": 6.45,
+          "52w": 21.33
+        },
+        {
+          "signal": "Non-reportable top 10% net/OI",
+          "category": "non_reportable",
+          "side": "top",
+          "13w": 3.38,
+          "26w": 11.86,
+          "52w": 22.57
+        }
+      ]
+    },
+    "current": {
+      "asset_mgr": {
+        "net_oi_pct": 25.37,
+        "percentile": 81.6
+      },
+      "lev_money": {
+        "net_oi_pct": -4.59,
+        "percentile": 65.4
+      },
+      "other_reportable": {
+        "net_oi_pct": -1.79,
+        "percentile": 43.7
+      },
+      "non_reportable": {
+        "net_oi_pct": 5.42,
+        "percentile": 93.9
+      }
+    },
+    "takeaways": [
+      "Other Reportable bottom 10% is the strongest bullish reset signal in the NQ sample.",
+      "High Asset Manager exposure works more like trend sponsorship than a short signal.",
+      "Low Leveraged Money can be squeeze fuel if price action remains strong.",
+      "Other Reportable high is the main medium-term caution flag."
+    ],
+    "bottom_line": "For NQ, do not treat high Asset Manager exposure as bearish by itself. Watch Other Reportable extremes and Leveraged Money underexposure.",
+    "_meta": {
+      "generated_at_utc": "2026-12-05T03:02:46Z",
+      "sample_start": "2016-01-05",
+      "sample_end": "2026-12-01",
+      "rows": 570,
+      "source": "auto-generated from current TFF exact consolidated records"
+    }
+  },
+  "sp500": {
+    "same_week": {
+      "asset_mgr": 0.331,
+      "lev_money": -0.509,
+      "other_reportable": -0.284,
+      "non_reportable": 0.027
+    },
+    "forward": {
+      "asset_mgr": {
+        "1w": -0.012,
+        "4w": -0.056,
+        "13w": -0.045,
+        "26w": 0.008,
+        "52w": -0.065
+      },
+      "lev_money": {
+        "1w": 0.014,
+        "4w": 0.042,
+        "13w": -0.03,
+        "26w": -0.153,
+        "52w": -0.33
+      },
+      "other_reportable": {
+        "1w": -0.009,
+        "4w": -0.005,
+        "13w": 0.075,
+        "26w": 0.19,
+        "52w": 0.195
+      },
+      "non_reportable": {
+        "1w": -0.047,
+        "4w": -0.093,
+        "13w": -0.106,
+        "26w": -0.07,
+        "52w": -0.154
+      }
+    },
+    "extremes": {
+      "best": [
+        {
+          "signal": "Non-reportable bottom 10% net/OI",
+          "category": "non_reportable",
+          "side": "bottom",
+          "13w": 5.74,
+          "26w": 10.93,
+          "52w": 26.22
+        },
+        {
+          "signal": "Other Reportable top 10% net/OI",
+          "category": "other_reportable",
+          "side": "top",
+          "13w": 5.27,
+          "26w": 10.18,
+          "52w": 19.28
+        },
+        {
+          "signal": "Asset Manager bottom 10% net/OI",
+          "category": "asset_mgr",
+          "side": "bottom",
+          "13w": 4.39,
+          "26w": 7.54,
+          "52w": 17.43
+        },
+        {
+          "signal": "Other Reportable bottom 10% net/OI",
+          "category": "other_reportable",
+          "side": "bottom",
+          "13w": 4.16,
+          "26w": 4.01,
+          "52w": 11.56
+        }
+      ],
+      "worst": [
+        {
+          "signal": "Non-reportable top 10% net/OI",
+          "category": "non_reportable",
+          "side": "top",
+          "13w": -0.18,
+          "26w": 7.01,
+          "52w": 13.75
+        },
+        {
+          "signal": "Leveraged Money top 10% net/OI",
+          "category": "lev_money",
+          "side": "top",
+          "13w": 2.21,
+          "26w": 1.66,
+          "52w": 4.73
+        },
+        {
+          "signal": "Asset Manager top 10% net/OI",
+          "category": "asset_mgr",
+          "side": "top",
+          "13w": 2.9,
+          "26w": 4.24,
+          "52w": 14.7
+        }
+      ]
+    },
+    "current": {
+      "asset_mgr": {
+        "net_oi_pct": 43.81,
+        "percentile": 81.8
+      },
+      "lev_money": {
+        "net_oi_pct": -10.91,
+        "percentile": 43.1
+      },
+      "other_reportable": {
+        "net_oi_pct": 0.38,
+        "percentile": 81.8
+      },
+      "non_reportable": {
+        "net_oi_pct": 5.24,
+        "percentile": 89.8
+      }
+    },
+    "takeaways": [
+      "Asset Manager top 10% is a crowding warning for 13-26 week reward/risk.",
+      "Leveraged Money top 10% is the strongest long-term warning in the S&P sample.",
+      "Non-reportable top 10% has weaker forward returns; bottom 10% is the strongest bullish reset."
+    ],
+    "bottom_line": "For S&P 500, Asset Manager crowding is more meaningful. Current reward/risk weakens when price action starts diverging from crowded positioning.",
+    "_meta": {
+      "generated_at_utc": "2026-12-05T03:02:46Z",
+      "sample_start": "2016-06-07",
+      "sample_end": "2026-12-01",
+      "rows": 548,
+      "source": "auto-generated from current TFF exact consolidated records"
+    }
+  }
+}
