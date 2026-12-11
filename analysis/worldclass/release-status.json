@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "state": "LIVE",
-  "generated_at_utc": "2026-12-11T10:39:28Z",
+  "generated_at_utc": "2026-12-11T11:10:19Z",
   "latest_cot_report_date": "2026-12-01",
   "expected_cot_report_date": "2026-12-01",
   "model": {
@@ -107,7 +107,7 @@
   "macro_plumbing": {
     "state": "LIVE",
     "model_version": "macro-liquidity-control-room-v1.2",
-    "generated_at_utc": "2026-12-11T10:38:17.804912+00:00",
+    "generated_at_utc": "2026-12-11T11:09:38.278843+00:00",
     "source_coverage_ratio": 0.692,
     "source_coverage_label": "Partial",
     "available_external_pillars": [
@@ -135,7 +135,7 @@
     "worldclass/bootstrap.js": 7525,
     "worldclass/live-track-record-panel.js": 3435,
     "worldclass/taxonomy-governance.js": 3096,
-    "worldclass/base.json": 801479,
+    "worldclass/base.json": 801371,
     "worldclass/metals.json": 93405,
     "worldclass/app.js": 13756,
     "worldclass/enhancements.css": 1094,
@@ -145,11 +145,11 @@
     "worldclass/enhancements.js": 3330,
     "worldclass/sentiment-panel.js": 2209,
     "worldclass/terminal-v3.js": 7486,
-    "worldclass/market-sentiment.json": 36612,
+    "worldclass/market-sentiment.json": 36610,
     "worldclass/live-track-record.json": 89405,
-    "worldclass/release-status.json": 1053,
-    "initial_total": 1080327,
-    "deferred_after_load_total": 129979,
+    "worldclass/release-status.json": 1050,
+    "initial_total": 1080214,
+    "deferred_after_load_total": 129976,
     "budget": 1250000
   }
 }
