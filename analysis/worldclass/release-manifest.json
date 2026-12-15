@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "release_id": "20261212T113354Z-4e26664ae867-510dd1abb527",
-  "generated_at_utc": "2026-12-12T11:33:54Z",
-  "source_commit": "4e26664ae867c989c0ed0cbf1c908c1c27a3b638",
-  "release_content_sha256": "510dd1abb52732d55f2f444fee01bd71d979dc694802cc7cbab295542eb5288f",
+  "release_id": "20261215T150823Z-014982984e84-398d57717410",
+  "generated_at_utc": "2026-12-15T15:08:23Z",
+  "source_commit": "014982984e8408be6c4549d3d1d96336b4e0000a",
+  "release_content_sha256": "398d57717410ca924f3b5bc392ec604cd1e5fdc71583247dc9bf3b0bfdce699d",
   "publish_contract": {
     "strategy": "single-commit-gh-pages",
     "atomic_publish_unit": "validated publish tree",
@@ -36,8 +36,8 @@
     },
     {
       "path": "model_output/macro_liquidity_expansion.json",
-      "bytes": 22469,
-      "sha256": "49781f062d76170337ba08fa30806e28d3ae81aa2c56a6b3c2d1025e9707b11b"
+      "bytes": 22484,
+      "sha256": "7009115deceae075c287b918a4a4fb3be3986e774ddacf632520943b17af08f8"
     },
     {
       "path": "worldclass/app.js",
@@ -51,13 +51,13 @@
     },
     {
       "path": "worldclass/backtest.json",
-      "bytes": 58661,
-      "sha256": "e03ca8a7710c5df91dec5c9dae9a75dc560b71d09866d3eca5b84f3287c19edb"
+      "bytes": 58748,
+      "sha256": "b256418ffcf10d0adbc013422e3b85a062d64802789aa068179160fead9e2925"
     },
     {
       "path": "worldclass/base.json",
-      "bytes": 4528067,
-      "sha256": "27edf66056406fb7b9e56c52f1a59ba5b59e2422105b5ff0516267c24f24c2d5"
+      "bytes": 4529657,
+      "sha256": "3bb43ff6607431fe05d8c1dd028deb2c1e2e135b9e3978bdfb56fe80fdfac558"
     },
     {
       "path": "worldclass/bootstrap.65e482bdb335.js",
@@ -87,17 +87,17 @@
     {
       "path": "worldclass/cot-cross-market-v2.json",
       "bytes": 85253,
-      "sha256": "f7b80f9408e129bfa21b0ed931ff53e546690962e954508757f9a1c894719c85"
+      "sha256": "b083ffb0b71fd8dcadc9c4b0a9a915cb9155f65914ae283a945e76f141f81d28"
     },
     {
       "path": "worldclass/cot-cross-market.json",
       "bytes": 85253,
-      "sha256": "f7b80f9408e129bfa21b0ed931ff53e546690962e954508757f9a1c894719c85"
+      "sha256": "b083ffb0b71fd8dcadc9c4b0a9a915cb9155f65914ae283a945e76f141f81d28"
     },
     {
       "path": "worldclass/cot-current-state.json",
       "bytes": 82296,
-      "sha256": "f04ac14be9a5c7c15d6e53d68e7685aba4c07780dc0b29ea964134941dc359d6"
+      "sha256": "c10cbb706d64400eef5fd2ad71ff7818bcf8475b9abceec2a013e42925c30907"
     },
     {
       "path": "worldclass/cot-edge-registry-v2.json",
@@ -147,7 +147,7 @@
     {
       "path": "worldclass/cot-research-provenance.json",
       "bytes": 1563,
-      "sha256": "2f17f261e28b37debd22faee6cbc8e0a758f88d472d642e4f393183dd9119b19"
+      "sha256": "8ee725328aebb41cdc89ca569f4ad6315da18f4da62a35b0af342277f7a69bd9"
     },
     {
       "path": "worldclass/cot-threshold-candidates.json",
@@ -242,7 +242,7 @@
     {
       "path": "worldclass/live-track-record.json",
       "bytes": 1027870,
-      "sha256": "e432efe62c54a805dc7cfccb62f4d800898176e54c61dec8f479a90beb8ef1b8"
+      "sha256": "c81270f50f0013334da22139a743f42763a14c795e506c841f817eb5cc5e02fc"
     },
     {
       "path": "worldclass/macro-control-fallback.js",
@@ -266,8 +266,8 @@
     },
     {
       "path": "worldclass/market-sentiment.json",
-      "bytes": 320308,
-      "sha256": "80caaea8984f29ca4b711b0f2d6ae53a0c951ec38313c75dcb642791d3bfefe5"
+      "bytes": 330097,
+      "sha256": "f3fa6f8bc30da9ff7cf13314286b8210df9d9982f8d87784b69a35af6cf97381"
     },
     {
       "path": "worldclass/market-view.css",
@@ -277,7 +277,7 @@
     {
       "path": "worldclass/metals.json",
       "bytes": 621681,
-      "sha256": "f2b897e9355cbfa6665eb7d7190ab627e9777729c17fc88e867e217bfb3e13ce"
+      "sha256": "03d8cfb7db199369bc70d195f835e75d85f96ac6117b437d41f23931f2fc84b2"
     },
     {
       "path": "worldclass/mobile-ux-runtime.js",
@@ -296,13 +296,13 @@
     },
     {
       "path": "worldclass/regime_backtest.json",
-      "bytes": 1098536,
-      "sha256": "959854684cf2812b98ecdb9715ea24ccfe073273e716551219b3f8ee3652f24f"
+      "bytes": 1098787,
+      "sha256": "dbd317599bfe1e788a2f6566b18b6cb4f7374ffe825d712865b173d9228e36ea"
     },
     {
       "path": "worldclass/release-status.json",
-      "bytes": 4305,
-      "sha256": "3ee820c7b262a6da1fb4018c591d8264895b9d56b5a43eb0cda4be22ce3f920b"
+      "bytes": 4312,
+      "sha256": "a26ef906823050d0070e0be73a9012bdd9b542a8505c33f7c343e20e741faeec"
     },
     {
       "path": "worldclass/report-taxonomy.css",
