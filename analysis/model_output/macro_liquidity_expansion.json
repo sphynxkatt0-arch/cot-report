@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "model_version": "macro-liquidity-control-room-v1.2",
-  "generated_at_utc": "2026-12-15T20:38:04.584097+00:00",
+  "generated_at_utc": "2026-12-15T21:38:09.104750+00:00",
   "role": "descriptive risk and plumbing context; does not create or reverse COT direction",
   "source_coverage_ratio": 0.692,
   "source_coverage_label": "Partial",
@@ -31,36 +31,36 @@
     "effr_iorb_spread": -0.01,
     "sofr_iorb_spread_4w_change": -0.03,
     "effr_iorb_spread_4w_change": 0.01,
-    "real_yield_10y": 2.78,
+    "real_yield_10y": 2.77,
     "real_yield_5y": 2.63,
-    "real_yield_4w_change": -0.11,
+    "real_yield_4w_change": -0.12,
     "real_yield_5y_4w_change": -0.01,
-    "nominal_yield_10y": 4.86,
-    "nominal_yield_2y": 4.72,
+    "nominal_yield_10y": 4.84,
+    "nominal_yield_2y": 4.67,
     "nominal_yield_3m": 4.39,
     "nominal_yield_30y": 5.24,
     "nominal_yield_30y_4w_change": -0.22,
-    "yield_curve_10y_2y": 0.14,
-    "yield_curve_10y_3m": 0.47,
-    "yield_curve_30y_10y": 0.38,
+    "yield_curve_10y_2y": 0.17,
+    "yield_curve_10y_3m": 0.45,
+    "yield_curve_30y_10y": 0.4,
     "hy_oas": 3.85,
     "ig_oas": 1.01,
     "hy_oas_4w_change": 0.42,
     "ig_oas_4w_change": 0.09,
     "dollar_index": 125.16,
     "dollar_4w_change": 2.55,
-    "vix": 24.28,
-    "vix_4w_change": -1.18,
-    "sp500": 6932.38,
-    "nasdaq": 25919.469,
-    "sp500_13w_change_pct": -8.613,
+    "vix": 25.4,
+    "vix_4w_change": -0.06,
+    "sp500": 6893.46,
+    "nasdaq": 25728.479,
+    "sp500_13w_change_pct": -9.126,
     "sp500_forward_5d": null,
     "sp500_forward_10d": null,
     "treasury_issuance_7d": 0.0,
     "treasury_issuance_28d": 0.0,
     "treasury_issuance_next_7d": 0.0,
     "liquidity_plumbing_score": 57.667,
-    "liquidity_score": 53.707,
+    "liquidity_score": 53.544,
     "regime_label": "Neutral",
     "sp500_forward_20d": null,
     "sp500_forward_60d": null,
@@ -93,50 +93,50 @@
     "score_treasury_supply": 76.277,
     "score_repo_spread": 52.08,
     "score_slr_load": 43.9,
-    "score_real_yield": 66.472,
+    "score_real_yield": 67.058,
     "score_credit": 25.731,
     "score_dollar": 28.325,
-    "score_vix": 53.748,
-    "macro_regime_score": 0.15,
+    "score_vix": 49.664,
+    "macro_regime_score": 0.14,
     "macro_regime_score_label": "Neutral / transition",
-    "confidence_score": 37,
+    "confidence_score": 34,
     "confidence_label": "low"
   },
   "treasury_cash_context": {
-    "latest_operating_cash_bn": 811.439,
-    "operating_cash_change_5d_bn": -60.273000000000025,
-    "operating_cash_change_20d_bn": -121.68799999999999,
-    "latest_flow_date": "2026-12-11",
-    "daily_private_cash_flow_bn": -11.800000000000011,
-    "private_cash_flow_5d_bn": 120.54500000000014,
-    "private_cash_flow_20d_bn": 243.39000000000004,
-    "deposits_5d_bn": 1380.215,
-    "withdrawals_5d_bn": 1500.7600000000002,
-    "tax_deposits_5d_bn": 86.174,
+    "latest_operating_cash_bn": 847.773,
+    "operating_cash_change_5d_bn": -37.97399999999993,
+    "operating_cash_change_20d_bn": -76.84500000000003,
+    "latest_flow_date": "2026-12-14",
+    "daily_private_cash_flow_bn": -72.66500000000002,
+    "private_cash_flow_5d_bn": 75.95000000000013,
+    "private_cash_flow_20d_bn": 153.70300000000003,
+    "deposits_5d_bn": 1420.997,
+    "withdrawals_5d_bn": 1496.9470000000001,
+    "tax_deposits_5d_bn": 107.9,
     "top_cash_flow_categories_5d": [
       {
         "category": "Public Debt Cash Redemp. (Table IIIB)",
-        "private_cash_effect_bn": 609.11
+        "private_cash_effect_bn": 609.08
       },
       {
         "category": "Public Debt Cash Issues (Table IIIB)",
-        "private_cash_effect_bn": -591.65
+        "private_cash_effect_bn": -591.66
       },
       {
         "category": "Taxes - Withheld Individual/FICA",
-        "private_cash_effect_bn": -62.57
+        "private_cash_effect_bn": -62.29
       },
       {
         "category": "Other",
-        "private_cash_effect_bn": 60.27
+        "private_cash_effect_bn": 37.98
+      },
+      {
+        "category": "Taxes - Corporate Income",
+        "private_cash_effect_bn": -34.01
       },
       {
         "category": "SSA - Benefits Payments",
-        "private_cash_effect_bn": 33.73
-      },
-      {
-        "category": "HHS - Grants to States for Medicaid",
-        "private_cash_effect_bn": 24.07
+        "private_cash_effect_bn": 33.76
       }
     ],
     "sign_convention": "positive = Treasury withdrawal / private-sector cash injection; negative = Treasury deposit / private-sector cash drain"
@@ -322,7 +322,7 @@
   "pillars": {
     "macro_regime": {
       "label": "Macro risk regime",
-      "score": 53.707,
+      "score": 53.544,
       "state": "Neutral"
     },
     "net_liquidity": {
@@ -383,16 +383,17 @@
     },
     "fiscal_cash_flow": {
       "label": "Daily fiscal cash flow",
-      "score": 87.1,
+      "score": 76.6,
       "state": "Supportive",
       "coverage": 1.0,
-      "private_cash_flow_5d_bn": 120.54500000000014,
-      "private_cash_flow_20d_bn": 243.39000000000004,
-      "operating_cash_change_5d_bn": -60.273000000000025,
-      "tax_deposits_5d_bn": 86.174,
+      "private_cash_flow_5d_bn": 75.95000000000013,
+      "private_cash_flow_20d_bn": 153.70300000000003,
+      "operating_cash_change_5d_bn": -37.97399999999993,
+      "tax_deposits_5d_bn": 107.9,
       "reasons": [
-        "5d private cash effect +120.5 bn",
-        "5d operating-cash change -60.3 bn"
+        "5d private cash effect +76.0 bn",
+        "5d operating-cash change -38.0 bn",
+        "5d tax deposits 107.9 bn"
       ]
     },
     "auction_absorption": {
@@ -590,12 +591,12 @@
       "status": "fresh",
       "mnemonic": null,
       "resolution": "official fiscaldata API; deterministic TGA closing-balance selection",
-      "latest_date": "2026-12-11",
-      "latest_value": 811.439,
-      "change_short": -60.273000000000025,
-      "change_medium": -121.68799999999999,
-      "zscore": -2.074757703239778,
-      "age_days": 4,
+      "latest_date": "2026-12-14",
+      "latest_value": 847.773,
+      "change_short": -37.97399999999993,
+      "change_medium": -76.84500000000003,
+      "zscore": -1.3671758319372274,
+      "age_days": 1,
       "error": null
     },
     {
@@ -607,12 +608,12 @@
       "status": "fresh",
       "mnemonic": null,
       "resolution": "official fiscaldata API",
-      "latest_date": "2026-12-11",
-      "latest_value": -11.800000000000011,
-      "change_short": 120.54500000000014,
-      "change_medium": 243.39000000000004,
-      "zscore": -0.22462243588275133,
-      "age_days": 4,
+      "latest_date": "2026-12-14",
+      "latest_value": -72.66500000000002,
+      "change_short": 75.95000000000013,
+      "change_medium": 153.70300000000003,
+      "zscore": -1.1130129551494667,
+      "age_days": 1,
       "error": null
     },
     {
