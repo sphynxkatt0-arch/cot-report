@@ -1,8 +1,8 @@
 ﻿key,label,dataset,source,unit,status,mnemonic,resolution,latest_date,latest_value,change_short,change_medium,zscore,age_days,error
-repo_dvp_rate,DVP overnight/open repo rate,repo,Office of Financial Research STFM,%,fresh,REPO-DVP_AR_OO-P,configured,2026-12-14,4.14,0.21999999999999975,0.22999999999999954,2.5879669602090205,2,
-repo_gcf_rate,GCF overnight/open repo rate,repo,Office of Financial Research STFM,%,fresh,REPO-GCF_AR_OO-P,configured,2026-12-14,4.19,0.15000000000000036,0.26000000000000023,0.8002598183967791,2,
-repo_triparty_rate,Tri-party overnight/open repo rate,repo,Office of Financial Research STFM,%,fresh,REPO-TRI_AR_OO-P,configured,2026-12-11,4.11,0.2200000000000002,0.23000000000000043,2.6152170158778163,5,
-repo_dvp_volume,DVP overnight/open transaction volume,repo,Office of Financial Research STFM,USD bn,fresh,REPO-DVP_TV_OO-P,configured; scaled raw OFR dollars by 1e+09,2026-12-14,3021.8421661549,39.0345062302099,117.35409686462981,0.9310724388334851,2,
+repo_dvp_rate,DVP overnight/open repo rate,repo,Office of Financial Research STFM,%,fresh,REPO-DVP_AR_OO-P,configured,2026-12-15,4.21,0.29000000000000004,0.27,2.9429165073387287,1,
+repo_gcf_rate,GCF overnight/open repo rate,repo,Office of Financial Research STFM,%,fresh,REPO-GCF_AR_OO-P,configured,2026-12-15,4.23,0.27000000000000046,0.3200000000000003,0.9517476793274376,1,
+repo_triparty_rate,Tri-party overnight/open repo rate,repo,Office of Financial Research STFM,%,fresh,REPO-TRI_AR_OO-P,configured,2026-12-14,4.13,0.22999999999999998,0.25,2.6690137444705178,2,
+repo_dvp_volume,DVP overnight/open transaction volume,repo,Office of Financial Research STFM,USD bn,fresh,REPO-DVP_TV_OO-P,configured; scaled raw OFR dollars by 1e+09,2026-12-15,3201.74716120241,166.56237452710002,194.97546898028986,2.1137917842470295,1,
 dealer_treasury_positions,Dealer Treasury net positions,nypd,Office of Financial Research STFM,USD mn,unavailable,,no qualified match,,,,,,,no qualified match
 dealer_treasury_financing,Dealer Treasury repo financing,nypd,Office of Financial Research STFM,USD mn,unavailable,NYPD-PD_RP_T_TOT-A,configured,,,,,,,configured: series has no usable observations; metadata fallback: no qualified match
 dealer_treasury_fails,Dealer Treasury settlement fails,nypd,Office of Financial Research STFM,USD mn,stale,NYPD-PD_AFtD_T-A,configured; scaled raw OFR dollars by 1e+06,2026-12-02,98932.0,19840.0,-4469.0,-0.141092264947714,14,

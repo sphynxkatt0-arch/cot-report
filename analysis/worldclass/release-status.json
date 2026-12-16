@@ -1,8 +1,8 @@
 {
   "schema_version": 2,
   "state": "LIVE",
-  "generated_at_utc": "2026-12-16T09:40:44Z",
-  "latest_cot_report_date": "2026-12-08",
+  "generated_at_utc": "2026-12-16T21:02:42Z",
+  "latest_cot_report_date": "2026-12-14",
   "expected_cot_report_date": "2026-12-08",
   "model": {
     "model_version": "1.3.0",
@@ -11,74 +11,74 @@
   "market_states": {
     "sp500": {
       "state": "LIVE",
-      "latest_cot_report_date": "2026-12-08",
+      "latest_cot_report_date": "2026-12-14",
       "expected_cot_report_date": "2026-12-08"
     },
     "nq": {
       "state": "LIVE",
-      "latest_cot_report_date": "2026-12-08",
+      "latest_cot_report_date": "2026-12-14",
       "expected_cot_report_date": "2026-12-08"
     },
     "vix": {
       "state": "LIVE",
-      "latest_cot_report_date": "2026-12-08",
+      "latest_cot_report_date": "2026-12-14",
       "expected_cot_report_date": "2026-12-08"
     },
     "rty": {
       "state": "LIVE",
-      "latest_cot_report_date": "2026-12-08",
+      "latest_cot_report_date": "2026-12-14",
       "expected_cot_report_date": "2026-12-08"
     },
     "dow": {
       "state": "LIVE",
-      "latest_cot_report_date": "2026-12-08",
+      "latest_cot_report_date": "2026-12-14",
       "expected_cot_report_date": "2026-12-08"
     },
     "gold": {
       "state": "LIVE",
-      "latest_cot_report_date": "2026-12-08",
+      "latest_cot_report_date": "2026-12-14",
       "expected_cot_report_date": "2026-12-08"
     },
     "silver": {
       "state": "LIVE",
-      "latest_cot_report_date": "2026-12-08",
+      "latest_cot_report_date": "2026-12-14",
       "expected_cot_report_date": "2026-12-08"
     }
   },
   "markets": {
     "sp500": {
       "status": "LIVE",
-      "latest_report_date": "2026-12-08",
+      "latest_report_date": "2026-12-14",
       "expected_report_date": "2026-12-08"
     },
     "nq": {
       "status": "LIVE",
-      "latest_report_date": "2026-12-08",
+      "latest_report_date": "2026-12-14",
       "expected_report_date": "2026-12-08"
     },
     "vix": {
       "status": "LIVE",
-      "latest_report_date": "2026-12-08",
+      "latest_report_date": "2026-12-14",
       "expected_report_date": "2026-12-08"
     },
     "rty": {
       "status": "LIVE",
-      "latest_report_date": "2026-12-08",
+      "latest_report_date": "2026-12-14",
       "expected_report_date": "2026-12-08"
     },
     "dow": {
       "status": "LIVE",
-      "latest_report_date": "2026-12-08",
+      "latest_report_date": "2026-12-14",
       "expected_report_date": "2026-12-08"
     },
     "gold": {
       "status": "LIVE",
-      "latest_report_date": "2026-12-08",
+      "latest_report_date": "2026-12-14",
       "expected_report_date": "2026-12-08"
     },
     "silver": {
       "status": "LIVE",
-      "latest_report_date": "2026-12-08",
+      "latest_report_date": "2026-12-14",
       "expected_report_date": "2026-12-08"
     }
   },
@@ -107,7 +107,7 @@
   "macro_plumbing": {
     "state": "LIVE",
     "model_version": "macro-liquidity-control-room-v1.2",
-    "generated_at_utc": "2026-12-16T09:39:49.204945+00:00",
+    "generated_at_utc": "2026-12-16T21:01:57.560125+00:00",
     "source_coverage_ratio": 0.692,
     "source_coverage_label": "Partial",
     "available_external_pillars": [
@@ -135,8 +135,8 @@
     "worldclass/bootstrap.js": 7525,
     "worldclass/live-track-record-panel.js": 3435,
     "worldclass/taxonomy-governance.js": 3096,
-    "worldclass/base.json": 802399,
-    "worldclass/metals.json": 93421,
+    "worldclass/base.json": 802407,
+    "worldclass/metals.json": 93424,
     "worldclass/app.js": 13756,
     "worldclass/enhancements.css": 1094,
     "worldclass/kpi-accent.css": 426,
@@ -145,11 +145,11 @@
     "worldclass/enhancements.js": 3330,
     "worldclass/sentiment-panel.js": 2209,
     "worldclass/terminal-v3.js": 7486,
-    "worldclass/market-sentiment.json": 38434,
+    "worldclass/market-sentiment.json": 38766,
     "worldclass/live-track-record.json": 89406,
-    "worldclass/release-status.json": 1049,
-    "initial_total": 1083082,
-    "deferred_after_load_total": 130794,
+    "worldclass/release-status.json": 1052,
+    "initial_total": 1083428,
+    "deferred_after_load_total": 130774,
     "budget": 1250000
   }
 }
