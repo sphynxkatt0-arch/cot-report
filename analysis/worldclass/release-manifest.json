@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "release_id": "20261216T210243Z-595f9a63190b-5559579bb012",
-  "generated_at_utc": "2026-12-16T21:02:43Z",
-  "source_commit": "595f9a63190b254d46430172179cf3c46264c9cb",
-  "release_content_sha256": "5559579bb01228d8832788c460bad15334caab18d24509a0a9696dac77d3aa45",
+  "release_id": "20261216T214026Z-b6c805afb2dc-57dfe0a6cc71",
+  "generated_at_utc": "2026-12-16T21:40:26Z",
+  "source_commit": "b6c805afb2dc65cfab449637f50e03af7a3fcad5",
+  "release_content_sha256": "57dfe0a6cc71965b4869ba86d112ebe1b6a7b440297a219a86dc59b0d6e4c052",
   "publish_contract": {
     "strategy": "single-commit-gh-pages",
     "atomic_publish_unit": "validated publish tree",
@@ -37,7 +37,7 @@
     {
       "path": "model_output/macro_liquidity_expansion.json",
       "bytes": 22494,
-      "sha256": "2651cdf638efe0c20872bc11e869b039589110ed1ba1f89e689fa96b38ab9dd4"
+      "sha256": "493b9ab05f6d26362d64d0747d1ede87e84bc92e015bb74b72005a18078088e4"
     },
     {
       "path": "worldclass/app.js",
@@ -52,12 +52,12 @@
     {
       "path": "worldclass/backtest.json",
       "bytes": 58733,
-      "sha256": "5daee95d37d928c076b246741e1e25cb17f1332c0c86c318a895d6da2e3d9a66"
+      "sha256": "b94715c85425228d62879bf3b83e77f338117dd339c483058b01d4f646313e8b"
     },
     {
       "path": "worldclass/base.json",
-      "bytes": 4532361,
-      "sha256": "a37de18e452b44828ea7c5d8ad8154a855e91b62635be9c8fd8ba140dae0f472"
+      "bytes": 4532266,
+      "sha256": "bf4c8d0458b0bcea54bcf1a5a61dc98c69ed120b30303df79371b6481bcf01b3"
     },
     {
       "path": "worldclass/bootstrap.65e482bdb335.js",
@@ -87,17 +87,17 @@
     {
       "path": "worldclass/cot-cross-market-v2.json",
       "bytes": 85253,
-      "sha256": "26612b45522039d9f0d0738bd6208b7713f94a14bd7e8062bddd9439a50f6b71"
+      "sha256": "771185da8aec0fb2c952554cb31ecc9382cb18dbf8f3d9524f6cac2c78c1d19e"
     },
     {
       "path": "worldclass/cot-cross-market.json",
       "bytes": 85253,
-      "sha256": "26612b45522039d9f0d0738bd6208b7713f94a14bd7e8062bddd9439a50f6b71"
+      "sha256": "771185da8aec0fb2c952554cb31ecc9382cb18dbf8f3d9524f6cac2c78c1d19e"
     },
     {
       "path": "worldclass/cot-current-state.json",
       "bytes": 82296,
-      "sha256": "8598d8ea1acb77c6dac37d7718b80c53d59b9d76c4672dd139da7aaef6a310d9"
+      "sha256": "ccabce06ddad32c6afa53d0cc1eb887f3dcf3ed212a7e495f78493c1b0011b8e"
     },
     {
       "path": "worldclass/cot-edge-registry-v2.json",
@@ -147,7 +147,7 @@
     {
       "path": "worldclass/cot-research-provenance.json",
       "bytes": 1563,
-      "sha256": "cf0005f26a6ce106c6e20082d255e9321f34a8fd3384ffac3c93f877fd3fa827"
+      "sha256": "431b6f38fd6fe79385e7c5b51c8e69919a39397add5ed3934dc94f554abdb588"
     },
     {
       "path": "worldclass/cot-threshold-candidates.json",
@@ -242,7 +242,7 @@
     {
       "path": "worldclass/live-track-record.json",
       "bytes": 1027870,
-      "sha256": "6431e1cc785b73ffeea6558d370ef45ec7abf3751da3e45377e5df9c5a4f9559"
+      "sha256": "fb780ee5cdc4e48dd0333365439c42324099b558fe4d3730bcd0e02969e17cb9"
     },
     {
       "path": "worldclass/macro-control-fallback.js",
@@ -277,7 +277,7 @@
     {
       "path": "worldclass/metals.json",
       "bytes": 621673,
-      "sha256": "6ddc6f0fe615b8d2721cb9e935305156772f8a0eac79c982ff07d879c0940d09"
+      "sha256": "9af72e885058fb3deb23cffe26c369787b2d4bf172f4b164555cd5a57e360a20"
     },
     {
       "path": "worldclass/mobile-ux-runtime.js",
@@ -297,12 +297,12 @@
     {
       "path": "worldclass/regime_backtest.json",
       "bytes": 1098783,
-      "sha256": "c82ffcba8908ef19f48c993da0b0a81ee481d64208e32e350c34c337e565079b"
+      "sha256": "89066db94896adc8d9f1ea6545f3414999694293305cb4784ff77419313797f0"
     },
     {
       "path": "worldclass/release-status.json",
       "bytes": 4312,
-      "sha256": "368010dce02f60bf85eaa037d200dd0129c2ba89a45c6cd88d7baa20cba547a4"
+      "sha256": "c2372d5bd1fd6cbeeae722cb421bdd6cb6a3a9c076da8d37306c48b2dacc84a9"
     },
     {
       "path": "worldclass/report-taxonomy.css",
