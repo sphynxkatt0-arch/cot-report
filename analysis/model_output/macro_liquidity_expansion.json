@@ -1,66 +1,66 @@
 {
   "schema_version": 1,
   "model_version": "macro-liquidity-control-room-v1.2",
-  "generated_at_utc": "2026-12-19T00:56:00.142860+00:00",
+  "generated_at_utc": "2026-12-22T02:25:35.602281+00:00",
   "role": "descriptive risk and plumbing context; does not create or reverse COT direction",
-  "source_coverage_ratio": 0.769,
-  "source_coverage_label": "Good",
+  "source_coverage_ratio": 0.692,
+  "source_coverage_label": "Partial",
   "existing_macro_latest": {
-    "date": "2026-12-19",
+    "date": "2026-12-22",
     "walcl": 6749.679,
     "tga": 924.399,
-    "rrp": 0.468,
+    "rrp": 0.296,
     "bank_reserves": 2995.713,
     "bank_treasury_agency": 4886.259,
     "bank_assets": 19999.983,
     "reserves_to_bank_assets_pct": 14.979,
     "slr_balance_sheet_load": 7881.972,
-    "net_liquidity": 5824.812,
-    "net_liquidity_4w_change": -23.929,
-    "net_liquidity_13w_change": 70.548,
+    "net_liquidity": 5824.984,
+    "net_liquidity_4w_change": -23.857,
+    "net_liquidity_13w_change": 70.597,
     "bank_reserves_4w_change": 16.057,
     "bank_treasury_agency_4w_change": 17.386,
     "slr_balance_sheet_load_4w_change": 33.443,
     "reserves_to_bank_assets_4w_change": 0.02,
     "tga_4w_change": 32.089,
-    "rrp_4w_change": 0.067,
-    "sofr": 4.17,
+    "rrp_4w_change": -0.005,
+    "sofr": 4.18,
     "effr": 4.14,
     "iorb": 4.15,
-    "sofr_iorb_spread": 0.02,
+    "sofr_iorb_spread": 0.03,
     "effr_iorb_spread": -0.01,
-    "sofr_iorb_spread_4w_change": -0.0,
+    "sofr_iorb_spread_4w_change": -0.01,
     "effr_iorb_spread_4w_change": 0.01,
-    "real_yield_10y": 2.84,
-    "real_yield_5y": 2.69,
-    "real_yield_4w_change": 0.07,
-    "real_yield_5y_4w_change": 0.16,
-    "nominal_yield_10y": 4.98,
-    "nominal_yield_2y": 4.81,
-    "nominal_yield_3m": 4.42,
-    "nominal_yield_30y": 5.37,
-    "nominal_yield_30y_4w_change": 0.06,
-    "yield_curve_10y_2y": 0.17,
-    "yield_curve_10y_3m": 0.56,
+    "real_yield_10y": 2.87,
+    "real_yield_5y": 2.73,
+    "real_yield_4w_change": 0.08,
+    "real_yield_5y_4w_change": 0.15,
+    "nominal_yield_10y": 5.02,
+    "nominal_yield_2y": 4.86,
+    "nominal_yield_3m": 4.45,
+    "nominal_yield_30y": 5.41,
+    "nominal_yield_30y_4w_change": 0.11,
+    "yield_curve_10y_2y": 0.16,
+    "yield_curve_10y_3m": 0.57,
     "yield_curve_30y_10y": 0.39,
-    "hy_oas": 3.71,
-    "ig_oas": 0.99,
-    "hy_oas_4w_change": -0.05,
-    "ig_oas_4w_change": 0.01,
-    "dollar_index": 125.16,
-    "dollar_4w_change": 1.562,
-    "vix": 17.39,
-    "vix_4w_change": -18.5,
-    "sp500": 7301.33,
-    "nasdaq": 27826.762,
-    "sp500_13w_change_pct": -4.564,
+    "hy_oas": 3.65,
+    "ig_oas": 0.97,
+    "hy_oas_4w_change": -0.07,
+    "ig_oas_4w_change": -0.01,
+    "dollar_index": 125.88,
+    "dollar_4w_change": 1.88,
+    "vix": 17.0,
+    "vix_4w_change": -9.36,
+    "sp500": 7349.16,
+    "nasdaq": 27897.916,
+    "sp500_13w_change_pct": -5.351,
     "sp500_forward_5d": null,
     "sp500_forward_10d": null,
     "treasury_issuance_7d": 0.0,
     "treasury_issuance_28d": 0.0,
     "treasury_issuance_next_7d": 0.0,
-    "liquidity_plumbing_score": 46.841,
-    "liquidity_score": 54.208,
+    "liquidity_plumbing_score": 46.851,
+    "liquidity_score": 53.091,
     "regime_label": "Neutral",
     "sp500_forward_20d": null,
     "sp500_forward_60d": null,
@@ -88,67 +88,67 @@
     "tsp_equity_ift_m": -551.0,
     "retirement_flow_signal": -1722.0,
     "credit_override": false,
-    "score_net_liquidity": 46.217,
-    "score_bank_reserves": 54.442,
+    "score_net_liquidity": 46.535,
+    "score_bank_reserves": 54.606,
     "score_treasury_supply": 76.277,
-    "score_repo_spread": 39.926,
-    "score_slr_load": 45.717,
-    "score_real_yield": 50.783,
-    "score_credit": 56.253,
-    "score_dollar": 38.899,
-    "score_vix": 100.0,
-    "macro_regime_score": 0.17,
+    "score_repo_spread": 38.792,
+    "score_slr_load": 45.629,
+    "score_real_yield": 50.527,
+    "score_credit": 58.364,
+    "score_dollar": 36.287,
+    "score_vix": 80.451,
+    "macro_regime_score": 0.12,
     "macro_regime_score_label": "Neutral / transition",
-    "confidence_score": 39,
+    "confidence_score": 41,
     "confidence_label": "low"
   },
   "treasury_cash_context": {
-    "latest_operating_cash_bn": 902.93,
-    "operating_cash_change_5d_bn": 97.3889999999999,
-    "operating_cash_change_20d_bn": 10.620000000000005,
-    "latest_flow_date": "2026-12-17",
-    "daily_private_cash_flow_bn": 42.938999999999965,
-    "private_cash_flow_5d_bn": -194.789,
-    "private_cash_flow_20d_bn": -21.243999999999957,
-    "deposits_5d_bn": 1820.171,
-    "withdrawals_5d_bn": 1625.382,
-    "tax_deposits_5d_bn": 184.71400000000003,
+    "latest_operating_cash_bn": 901.73,
+    "operating_cash_change_5d_bn": 90.29100000000005,
+    "operating_cash_change_20d_bn": 10.507000000000062,
+    "latest_flow_date": "2026-12-18",
+    "daily_private_cash_flow_bn": 2.4029999999999916,
+    "private_cash_flow_5d_bn": -180.586,
+    "private_cash_flow_20d_bn": -21.017999999999873,
+    "deposits_5d_bn": 1817.007,
+    "withdrawals_5d_bn": 1636.421,
+    "tax_deposits_5d_bn": 182.67000000000002,
     "top_cash_flow_categories_5d": [
       {
         "category": "Public Debt Cash Issues (Table IIIB)",
-        "private_cash_effect_bn": -712.98
+        "private_cash_effect_bn": -713.01
       },
       {
         "category": "Public Debt Cash Redemp. (Table IIIB)",
-        "private_cash_effect_bn": 679.54
-      },
-      {
-        "category": "Other",
-        "private_cash_effect_bn": -97.39
+        "private_cash_effect_bn": 680.99
       },
       {
         "category": "Taxes - Withheld Individual/FICA",
-        "private_cash_effect_bn": -89.02
+        "private_cash_effect_bn": -93.17
+      },
+      {
+        "category": "Other",
+        "private_cash_effect_bn": -90.29
       },
       {
         "category": "Taxes - Corporate Income",
-        "private_cash_effect_bn": -82.82
+        "private_cash_effect_bn": -76.86
       },
       {
         "category": "SSA - Benefits Payments",
-        "private_cash_effect_bn": 32.57
+        "private_cash_effect_bn": 32.56
       }
     ],
     "sign_convention": "positive = Treasury withdrawal / private-sector cash injection; negative = Treasury deposit / private-sector cash drain"
   },
   "treasury_auction_context": {
-    "score": 48.3,
+    "score": 49.7,
     "state": "Neutral",
     "coverage": 5,
     "latest_auction_date": "2026-10-08",
-    "average_bid_to_cover_delta": 0.01974999999999998,
-    "average_dealer_share_delta_pp": -1.0180131007979134,
-    "average_indirect_share_delta_pp": -0.10588120291211993,
+    "average_bid_to_cover_delta": -0.00575000000000001,
+    "average_dealer_share_delta_pp": 2.308567170013612,
+    "average_indirect_share_delta_pp": 2.198449245416157,
     "recent_coupon_auctions": [
       {
         "auction_date": "2026-10-08",
@@ -245,29 +245,6 @@
       {
         "auction_date": "2026-09-23",
         "security_type": "Note",
-        "security_term": "5-Year",
-        "term_key": "note|5-year",
-        "bid_to_cover_ratio": 2.21,
-        "total_accepted": 80538513000.0,
-        "primary_dealer_share_pct": 13.645645531101374,
-        "indirect_share_pct": 46.980110000292655,
-        "direct_share_pct": 25.87780581446792,
-        "high_yield": 5.033,
-        "high_discount_rate": null,
-        "offering_amt": 70000000000.0,
-        "cusip": "91282CRN3",
-        "same_term_prior_n": 8,
-        "bid_to_cover_prior_avg": 2.3925,
-        "bid_to_cover_delta": -0.1825000000000001,
-        "dealer_share_prior_avg_pct": 9.893967804299916,
-        "dealer_share_delta_pp": 3.751677726801459,
-        "indirect_share_prior_avg_pct": 57.8126892893289,
-        "indirect_share_delta_pp": -10.832579289036246,
-        "quality_score": 37.9
-      },
-      {
-        "auction_date": "2026-09-23",
-        "security_type": "Note",
         "security_term": "2-Year",
         "term_key": "note|2-year",
         "bid_to_cover_ratio": 2.63,
@@ -287,6 +264,29 @@
         "indirect_share_prior_avg_pct": 58.37471674204831,
         "indirect_share_delta_pp": 0.6890729526051373,
         "quality_score": 28.7
+      },
+      {
+        "auction_date": "2026-09-23",
+        "security_type": "Note",
+        "security_term": "5-Year",
+        "term_key": "note|5-year",
+        "bid_to_cover_ratio": 2.21,
+        "total_accepted": 80538513000.0,
+        "primary_dealer_share_pct": 13.645645531101374,
+        "indirect_share_pct": 46.980110000292655,
+        "direct_share_pct": 25.87780581446792,
+        "high_yield": 5.033,
+        "high_discount_rate": null,
+        "offering_amt": 70000000000.0,
+        "cusip": "91282CRN3",
+        "same_term_prior_n": 8,
+        "bid_to_cover_prior_avg": 2.3925,
+        "bid_to_cover_delta": -0.1825000000000001,
+        "dealer_share_prior_avg_pct": 9.893967804299916,
+        "dealer_share_delta_pp": 3.751677726801459,
+        "indirect_share_prior_avg_pct": 57.8126892893289,
+        "indirect_share_delta_pp": -10.832579289036246,
+        "quality_score": 37.9
       },
       {
         "auction_date": "2026-09-15",
@@ -313,21 +313,21 @@
       }
     ],
     "reasons": [
-      "same-tenor bid-to-cover delta +0.02",
-      "dealer share delta -1.0 pp",
-      "indirect share delta -0.1 pp"
+      "same-tenor bid-to-cover delta -0.01",
+      "dealer share delta +2.3 pp",
+      "indirect share delta +2.2 pp"
     ],
     "definition": "same-tenor relative demand; lower bid-to-cover, higher dealer share, and lower indirect share reduce the score"
   },
   "pillars": {
     "macro_regime": {
       "label": "Macro risk regime",
-      "score": 54.208,
+      "score": 53.091,
       "state": "Neutral"
     },
     "net_liquidity": {
       "label": "Net liquidity impulse",
-      "value": -23.929,
+      "value": -23.857,
       "unit": "USD bn / 4w",
       "state": "Defensive"
     },
@@ -345,29 +345,29 @@
     },
     "repo_admin_spread": {
       "label": "SOFR-IORB",
-      "value": 0.02,
+      "value": 0.03,
       "unit": "pp",
       "state": "Normal"
     },
     "funding_microstructure": {
       "label": "Funding microstructure",
-      "score": 22.8,
-      "state": "Defensive",
+      "score": 42.2,
+      "state": "Neutral",
       "coverage": 1.0,
-      "repo_rate_dispersion_bp": 6.0,
-      "largest_rate_move_bp": 28.0,
+      "repo_rate_dispersion_bp": 5.0,
+      "largest_rate_move_bp": 5.0,
       "reasons": [
-        "repo rate dispersion 6.0 bp",
-        "largest short-term rate move 28.0 bp"
+        "repo rate dispersion 5.0 bp",
+        "largest short-term rate move 5.0 bp"
       ]
     },
     "dealer_absorption": {
       "label": "Dealer absorption",
-      "score": 50.0,
-      "state": "Neutral",
-      "coverage": 0.333,
+      "score": null,
+      "state": "Unavailable",
+      "coverage": 0.0,
       "reasons": [
-        "settlement fails z -0.11"
+        "Primary-dealer series unavailable"
       ]
     },
     "money_market_allocation": {
@@ -386,29 +386,29 @@
       "score": 10.0,
       "state": "Defensive",
       "coverage": 1.0,
-      "private_cash_flow_5d_bn": -194.789,
-      "private_cash_flow_20d_bn": -21.243999999999957,
-      "operating_cash_change_5d_bn": 97.3889999999999,
-      "tax_deposits_5d_bn": 184.71400000000003,
+      "private_cash_flow_5d_bn": -180.586,
+      "private_cash_flow_20d_bn": -21.017999999999873,
+      "operating_cash_change_5d_bn": 90.29100000000005,
+      "tax_deposits_5d_bn": 182.67000000000002,
       "reasons": [
-        "5d private cash effect -194.8 bn",
-        "5d operating-cash change +97.4 bn",
-        "5d tax deposits 184.7 bn"
+        "5d private cash effect -180.6 bn",
+        "5d operating-cash change +90.3 bn",
+        "5d tax deposits 182.7 bn"
       ]
     },
     "auction_absorption": {
       "label": "Treasury auction absorption",
-      "score": 48.3,
+      "score": 49.7,
       "state": "Neutral",
       "coverage": 5,
       "reasons": [
-        "same-tenor bid-to-cover delta +0.02",
-        "dealer share delta -1.0 pp",
-        "indirect share delta -0.1 pp"
+        "same-tenor bid-to-cover delta -0.01",
+        "dealer share delta +2.3 pp",
+        "indirect share delta +2.2 pp"
       ],
-      "average_bid_to_cover_delta": 0.01974999999999998,
-      "average_dealer_share_delta_pp": -1.0180131007979134,
-      "average_indirect_share_delta_pp": -0.10588120291211993
+      "average_bid_to_cover_delta": -0.00575000000000001,
+      "average_dealer_share_delta_pp": 2.308567170013612,
+      "average_indirect_share_delta_pp": 2.198449245416157
     }
   },
   "sources": [
@@ -421,12 +421,12 @@
       "status": "fresh",
       "mnemonic": "REPO-DVP_AR_OO-P",
       "resolution": "configured",
-      "latest_date": "2026-12-17",
+      "latest_date": "2026-12-18",
       "latest_value": 4.19,
-      "change_short": 0.020000000000000462,
+      "change_short": 0.05000000000000071,
       "change_medium": 0.27000000000000046,
-      "zscore": 2.647104915334873,
-      "age_days": 2,
+      "zscore": 2.572825960290729,
+      "age_days": 4,
       "error": null
     },
     {
@@ -438,12 +438,12 @@
       "status": "fresh",
       "mnemonic": "REPO-GCF_AR_OO-P",
       "resolution": "configured",
-      "latest_date": "2026-12-16",
-      "latest_value": 4.22,
-      "change_short": 0.2799999999999998,
-      "change_medium": 0.24999999999999956,
-      "zscore": 0.9252272405541179,
-      "age_days": 3,
+      "latest_date": "2026-12-18",
+      "latest_value": 4.2,
+      "change_short": 0.0,
+      "change_medium": 0.20999999999999996,
+      "zscore": 0.8625634196160913,
+      "age_days": 4,
       "error": null
     },
     {
@@ -455,12 +455,12 @@
       "status": "fresh",
       "mnemonic": "REPO-TRI_AR_OO-P",
       "resolution": "configured",
-      "latest_date": "2026-12-16",
-      "latest_value": 4.16,
-      "change_short": 0.26000000000000023,
-      "change_medium": 0.25,
-      "zscore": 2.689037596140797,
-      "age_days": 3,
+      "latest_date": "2026-12-17",
+      "latest_value": 4.15,
+      "change_short": 0.020000000000000462,
+      "change_medium": 0.26000000000000023,
+      "zscore": 2.5530563143868155,
+      "age_days": 5,
       "error": null
     },
     {
@@ -472,12 +472,12 @@
       "status": "fresh",
       "mnemonic": "REPO-DVP_TV_OO-P",
       "resolution": "configured; scaled raw OFR dollars by 1e+09",
-      "latest_date": "2026-12-17",
-      "latest_value": 3080.2743665645,
-      "change_short": -63.45259455936002,
-      "change_medium": 140.32412997999973,
-      "zscore": 1.2795360518382308,
-      "age_days": 2,
+      "latest_date": "2026-12-18",
+      "latest_value": 3105.6582225502,
+      "change_short": 50.17588317013997,
+      "change_medium": 144.32015063261042,
+      "zscore": 1.4294078060941398,
+      "age_days": 4,
       "error": null
     },
     {
@@ -520,7 +520,7 @@
       "dataset": "nypd",
       "source": "Office of Financial Research STFM",
       "unit": "USD mn",
-      "status": "fresh",
+      "status": "stale",
       "mnemonic": "NYPD-PD_AFtD_T-A",
       "resolution": "configured; scaled raw OFR dollars by 1e+06",
       "latest_date": "2026-12-09",
@@ -528,7 +528,7 @@
       "change_short": 1302.0,
       "change_medium": 26642.0,
       "zscore": -0.10742486010904925,
-      "age_days": 10,
+      "age_days": 13,
       "error": null
     },
     {
@@ -545,7 +545,7 @@
       "change_short": -7154.717641110299,
       "change_medium": 55317.08200285002,
       "zscore": 1.8649522835908536,
-      "age_days": 19,
+      "age_days": 22,
       "error": null
     },
     {
@@ -562,7 +562,7 @@
       "change_short": 104849.63125857012,
       "change_medium": 28657.269741590135,
       "zscore": 1.6993036350143813,
-      "age_days": 19,
+      "age_days": 22,
       "error": null
     },
     {
@@ -579,7 +579,7 @@
       "change_short": 61598.896006839816,
       "change_medium": 54413.89253389998,
       "zscore": -0.2247253171715476,
-      "age_days": 19,
+      "age_days": 22,
       "error": null
     },
     {
@@ -591,12 +591,12 @@
       "status": "fresh",
       "mnemonic": null,
       "resolution": "official fiscaldata API; deterministic TGA closing-balance selection",
-      "latest_date": "2026-12-17",
-      "latest_value": 902.93,
-      "change_short": 97.3889999999999,
-      "change_medium": 10.620000000000005,
-      "zscore": -0.43695399381779254,
-      "age_days": 2,
+      "latest_date": "2026-12-18",
+      "latest_value": 901.73,
+      "change_short": 90.29100000000005,
+      "change_medium": 10.507000000000062,
+      "zscore": -0.4530993163906072,
+      "age_days": 4,
       "error": null
     },
     {
@@ -608,12 +608,12 @@
       "status": "fresh",
       "mnemonic": null,
       "resolution": "official fiscaldata API",
-      "latest_date": "2026-12-17",
-      "latest_value": 42.938999999999965,
-      "change_short": -194.789,
-      "change_medium": -21.243999999999957,
-      "zscore": 0.610260108143985,
-      "age_days": 2,
+      "latest_date": "2026-12-18",
+      "latest_value": 2.4029999999999916,
+      "change_short": -180.586,
+      "change_medium": -21.017999999999873,
+      "zscore": 0.050817933474020235,
+      "age_days": 4,
       "error": null
     },
     {
@@ -626,11 +626,11 @@
       "mnemonic": null,
       "resolution": "official fiscaldata API",
       "latest_date": "2026-10-08",
-      "latest_value": 48.3,
-      "change_short": 0.01974999999999998,
-      "change_medium": -1.0180131007979134,
+      "latest_value": 49.7,
+      "change_short": -0.00575000000000001,
+      "change_medium": 2.308567170013612,
       "zscore": null,
-      "age_days": 72,
+      "age_days": 75,
       "error": null
     }
   ],
