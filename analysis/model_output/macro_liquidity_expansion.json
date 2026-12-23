@@ -1,12 +1,12 @@
 {
   "schema_version": 1,
   "model_version": "macro-liquidity-control-room-v1.2",
-  "generated_at_utc": "2026-12-22T21:38:53.508556+00:00",
+  "generated_at_utc": "2026-12-23T00:44:45.770449+00:00",
   "role": "descriptive risk and plumbing context; does not create or reverse COT direction",
   "source_coverage_ratio": 0.692,
   "source_coverage_label": "Partial",
   "existing_macro_latest": {
-    "date": "2026-12-22",
+    "date": "2026-12-23",
     "walcl": 6749.679,
     "tga": 924.399,
     "rrp": 0.262,
@@ -16,52 +16,52 @@
     "reserves_to_bank_assets_pct": 14.979,
     "slr_balance_sheet_load": 7881.972,
     "net_liquidity": 5825.018,
-    "net_liquidity_4w_change": -23.823,
-    "net_liquidity_13w_change": 70.631,
-    "bank_reserves_4w_change": 16.057,
-    "bank_treasury_agency_4w_change": 17.386,
-    "slr_balance_sheet_load_4w_change": 33.443,
-    "reserves_to_bank_assets_4w_change": 0.02,
-    "tga_4w_change": 32.089,
-    "rrp_4w_change": -0.039,
+    "net_liquidity_4w_change": 16.837,
+    "net_liquidity_13w_change": 25.092,
+    "bank_reserves_4w_change": 32.046,
+    "bank_treasury_agency_4w_change": -8.253,
+    "slr_balance_sheet_load_4w_change": 23.793,
+    "reserves_to_bank_assets_4w_change": 0.087,
+    "tga_4w_change": 0.836,
+    "rrp_4w_change": -0.038,
     "sofr": 4.17,
     "effr": 4.14,
     "iorb": 4.15,
     "sofr_iorb_spread": 0.02,
     "effr_iorb_spread": -0.01,
-    "sofr_iorb_spread_4w_change": -0.02,
+    "sofr_iorb_spread_4w_change": -0.03,
     "effr_iorb_spread_4w_change": 0.01,
     "real_yield_10y": 2.86,
     "real_yield_5y": 2.7,
-    "real_yield_4w_change": 0.07,
-    "real_yield_5y_4w_change": 0.12,
+    "real_yield_4w_change": 0.13,
+    "real_yield_5y_4w_change": 0.18,
     "nominal_yield_10y": 5.02,
     "nominal_yield_2y": 4.85,
     "nominal_yield_3m": 4.45,
     "nominal_yield_30y": 5.41,
-    "nominal_yield_30y_4w_change": 0.11,
+    "nominal_yield_30y_4w_change": 0.17,
     "yield_curve_10y_2y": 0.17,
     "yield_curve_10y_3m": 0.57,
     "yield_curve_30y_10y": 0.39,
     "hy_oas": 3.57,
     "ig_oas": 0.96,
-    "hy_oas_4w_change": -0.15,
-    "ig_oas_4w_change": -0.02,
+    "hy_oas_4w_change": -0.2,
+    "ig_oas_4w_change": -0.03,
     "dollar_index": 125.88,
-    "dollar_4w_change": 1.88,
+    "dollar_4w_change": 1.777,
     "vix": 17.35,
-    "vix_4w_change": -9.01,
-    "sp500": 7318.07,
+    "vix_4w_change": -10.94,
+    "sp500": 7349.16,
     "nasdaq": 27528.256,
-    "sp500_13w_change_pct": -5.751,
+    "sp500_13w_change_pct": -4.631,
     "sp500_forward_5d": null,
     "sp500_forward_10d": null,
     "treasury_issuance_7d": 0.0,
     "treasury_issuance_28d": 0.0,
     "treasury_issuance_next_7d": 0.0,
-    "liquidity_plumbing_score": 47.553,
-    "liquidity_score": 54.272,
-    "regime_label": "Neutral",
+    "liquidity_plumbing_score": 52.244,
+    "liquidity_score": 56.732,
+    "regime_label": "Supportive",
     "sp500_forward_20d": null,
     "sp500_forward_60d": null,
     "nasdaq_forward_5d": null,
@@ -88,18 +88,18 @@
     "tsp_equity_ift_m": 84.0,
     "retirement_flow_signal": -340.0,
     "credit_override": false,
-    "score_net_liquidity": 46.541,
-    "score_bank_reserves": 54.606,
+    "score_net_liquidity": 53.401,
+    "score_bank_reserves": 57.709,
     "score_treasury_supply": 76.277,
-    "score_repo_spread": 42.988,
-    "score_slr_load": 45.629,
-    "score_real_yield": 51.995,
-    "score_credit": 63.424,
-    "score_dollar": 36.287,
-    "score_vix": 79.293,
-    "macro_regime_score": 0.17,
+    "score_repo_spread": 44.214,
+    "score_slr_load": 47.127,
+    "score_real_yield": 46.724,
+    "score_credit": 66.838,
+    "score_dollar": 37.457,
+    "score_vix": 85.538,
+    "macro_regime_score": 0.27,
     "macro_regime_score_label": "Neutral / transition",
-    "confidence_score": 42,
+    "confidence_score": 44,
     "confidence_label": "low"
   },
   "treasury_cash_context": {
@@ -322,18 +322,18 @@
   "pillars": {
     "macro_regime": {
       "label": "Macro risk regime",
-      "score": 54.272,
+      "score": 56.732,
       "state": "Neutral"
     },
     "net_liquidity": {
       "label": "Net liquidity impulse",
-      "value": -23.823,
+      "value": 16.837,
       "unit": "USD bn / 4w",
-      "state": "Defensive"
+      "state": "Supportive"
     },
     "bank_reserves": {
       "label": "Reserve impulse",
-      "value": 16.057,
+      "value": 32.046,
       "unit": "USD bn / 4w",
       "state": "Supportive"
     },
@@ -426,7 +426,7 @@
       "change_short": 0.040000000000000036,
       "change_medium": 0.24999999999999956,
       "zscore": 2.447632594272798,
-      "age_days": 1,
+      "age_days": 2,
       "error": null
     },
     {
@@ -443,7 +443,7 @@
       "change_short": 0.0,
       "change_medium": 0.27,
       "zscore": 0.8699066254777517,
-      "age_days": 1,
+      "age_days": 2,
       "error": null
     },
     {
@@ -460,7 +460,7 @@
       "change_short": 0.040000000000000036,
       "change_medium": 0.26000000000000023,
       "zscore": 2.4853650401695573,
-      "age_days": 4,
+      "age_days": 5,
       "error": null
     },
     {
@@ -477,7 +477,7 @@
       "change_short": 20.35835277772003,
       "change_medium": 54.71795754270988,
       "zscore": 1.0082212363051557,
-      "age_days": 1,
+      "age_days": 2,
       "error": null
     },
     {
@@ -528,7 +528,7 @@
       "change_short": 1302.0,
       "change_medium": 26642.0,
       "zscore": -0.10742486010904925,
-      "age_days": 13,
+      "age_days": 14,
       "error": null
     },
     {
@@ -545,7 +545,7 @@
       "change_short": -7154.717641110299,
       "change_medium": 55317.08200285002,
       "zscore": 1.8649522835908536,
-      "age_days": 22,
+      "age_days": 23,
       "error": null
     },
     {
@@ -562,7 +562,7 @@
       "change_short": 104849.63125857012,
       "change_medium": 28657.269741590135,
       "zscore": 1.6993036350143813,
-      "age_days": 22,
+      "age_days": 23,
       "error": null
     },
     {
@@ -579,7 +579,7 @@
       "change_short": 61598.896006839816,
       "change_medium": 54413.89253389998,
       "zscore": -0.2247253171715476,
-      "age_days": 22,
+      "age_days": 23,
       "error": null
     },
     {
@@ -595,8 +595,8 @@
       "latest_value": 916.207,
       "change_short": 68.43399999999997,
       "change_medium": 35.442999999999984,
-      "zscore": -0.18360310270172067,
-      "age_days": 1,
+      "zscore": -0.18395280036038827,
+      "age_days": 2,
       "error": null
     },
     {
@@ -612,8 +612,8 @@
       "latest_value": -28.95899999999999,
       "change_short": -136.87999999999997,
       "change_medium": -70.89299999999983,
-      "zscore": -0.38179630702052186,
-      "age_days": 1,
+      "zscore": -0.4132697819840812,
+      "age_days": 2,
       "error": null
     },
     {
@@ -630,7 +630,7 @@
       "change_short": -0.00575000000000001,
       "change_medium": 2.308567170013612,
       "zscore": null,
-      "age_days": 75,
+      "age_days": 76,
       "error": null
     }
   ],
