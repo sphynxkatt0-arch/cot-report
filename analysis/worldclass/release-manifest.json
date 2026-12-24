@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "release_id": "20261224T203830Z-9e71f94dcfd8-e6c398a75126",
-  "generated_at_utc": "2026-12-24T20:38:30Z",
-  "source_commit": "9e71f94dcfd8618df823d3caccf8fea54c465183",
-  "release_content_sha256": "e6c398a751261431b16b80131c76737ec22ad27a982e17daed40e5d4aac2e50b",
+  "release_id": "20261224T214132Z-8ae7e9b3c27b-527c7fa38f7f",
+  "generated_at_utc": "2026-12-24T21:41:32Z",
+  "source_commit": "8ae7e9b3c27bdd71e580f1df741db6bbf706f5fc",
+  "release_content_sha256": "527c7fa38f7f25970553dcb0b39e03252cdabe15e6cf2925bd8b369bb19f4175",
   "publish_contract": {
     "strategy": "single-commit-gh-pages",
     "atomic_publish_unit": "validated publish tree",
@@ -36,8 +36,8 @@
     },
     {
       "path": "model_output/macro_liquidity_expansion.json",
-      "bytes": 22498,
-      "sha256": "498e2e3b425ae6879a62ddac354464385f3e119b577d4169846426d031ff5669"
+      "bytes": 22455,
+      "sha256": "5cf97b8bc18157e3e4ef6796cd5269cb0edec8c90728d0d023c0cf3ae4d57807"
     },
     {
       "path": "worldclass/app.js",
@@ -52,12 +52,12 @@
     {
       "path": "worldclass/backtest.json",
       "bytes": 58731,
-      "sha256": "18d98f95541b2f7116d27c2a7799cf3b4fe57b1f287e94738436803acb46a0bc"
+      "sha256": "ed6dd19e4f04831c790c685a150dacdc5cdd5ccac56031f4f23a569f4885d719"
     },
     {
       "path": "worldclass/base.json",
       "bytes": 4539681,
-      "sha256": "e0bfcdea87b0474ea7072fb14adad61d1a82efea1b3b5defcfb5d79741f55b23"
+      "sha256": "fb415f231cfd95068762d97d5e7b05e3f5d67f095306b89108d10ee4c659994a"
     },
     {
       "path": "worldclass/bootstrap.65e482bdb335.js",
@@ -87,17 +87,17 @@
     {
       "path": "worldclass/cot-cross-market-v2.json",
       "bytes": 85268,
-      "sha256": "b4839d9309bc9f451ccb7fa0a8a7d75ac042c33cdbf38cb78926e4d44f53cd6c"
+      "sha256": "5d702aed0c4c09c9a15da651bfe7d22c3ad9b55be50ea837c2aa5890d47df55f"
     },
     {
       "path": "worldclass/cot-cross-market.json",
       "bytes": 85268,
-      "sha256": "b4839d9309bc9f451ccb7fa0a8a7d75ac042c33cdbf38cb78926e4d44f53cd6c"
+      "sha256": "5d702aed0c4c09c9a15da651bfe7d22c3ad9b55be50ea837c2aa5890d47df55f"
     },
     {
       "path": "worldclass/cot-current-state.json",
       "bytes": 82658,
-      "sha256": "48c6b9e9903a858d8e81467e15dd4fd020d7d94eae1381739268124919870c3e"
+      "sha256": "04261723b583b736824999f42ba652d0cbb61c6b7294623289c2c81cf70e79a9"
     },
     {
       "path": "worldclass/cot-edge-registry-v2.json",
@@ -147,7 +147,7 @@
     {
       "path": "worldclass/cot-research-provenance.json",
       "bytes": 1563,
-      "sha256": "52fc2154966422b962bcf3f9c9b532e9d21003f75de1a4093d573a68093ab81f"
+      "sha256": "788ea0d2a89c519039d1f1b08ec6e8ca8a06376457bfaa1ba08d9437f2616f03"
     },
     {
       "path": "worldclass/cot-threshold-candidates.json",
@@ -242,7 +242,7 @@
     {
       "path": "worldclass/live-track-record.json",
       "bytes": 1248285,
-      "sha256": "b6b7260aa262c33b37e4d4da6a05db70e8cbf9f30c3077659d7cca46bd1d8a3b"
+      "sha256": "7a6b5dd32caf951bc0f6ed7b6321266149b87a0bdc9fc3cff155ab68f64258d5"
     },
     {
       "path": "worldclass/macro-control-fallback.js",
@@ -277,7 +277,7 @@
     {
       "path": "worldclass/metals.json",
       "bytes": 621670,
-      "sha256": "505019b49d72c501ab5caec27c3a63360571e913cce981c7166deefb189631d6"
+      "sha256": "62f1eff81f13fb7e0605f1b06f7d35a13e37f1b6c75633fc6dafbc9e7b7b2638"
     },
     {
       "path": "worldclass/mobile-ux-runtime.js",
@@ -297,12 +297,12 @@
     {
       "path": "worldclass/regime_backtest.json",
       "bytes": 1099535,
-      "sha256": "99e36dfab3d9a17f5c041859c3b287024dc6ee4561643ae065686a891e1753ab"
+      "sha256": "49e619ea31b4e6ab64097e87303a231050bf45321e74205be0fa15fd884033cc"
     },
     {
       "path": "worldclass/release-status.json",
       "bytes": 4313,
-      "sha256": "dfa1007e9c3305ec5ddc5565522eb62838de1c859dd15646ffa708aa79aad302"
+      "sha256": "6510150ff23cac61c52396b364a16eb50844fb5b378edb3bd28c5055705953ac"
     },
     {
       "path": "worldclass/report-taxonomy.css",
