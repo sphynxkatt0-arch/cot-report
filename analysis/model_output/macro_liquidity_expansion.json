@@ -1,12 +1,12 @@
 {
   "schema_version": 1,
   "model_version": "macro-liquidity-control-room-v1.2",
-  "generated_at_utc": "2026-12-23T21:38:31.164947+00:00",
+  "generated_at_utc": "2026-12-24T00:45:11.100526+00:00",
   "role": "descriptive risk and plumbing context; does not create or reverse COT direction",
   "source_coverage_ratio": 0.692,
   "source_coverage_label": "Partial",
   "existing_macro_latest": {
-    "date": "2026-12-23",
+    "date": "2026-12-24",
     "walcl": 6749.679,
     "tga": 924.399,
     "rrp": 1.415,
@@ -17,7 +17,7 @@
     "slr_balance_sheet_load": 7881.972,
     "net_liquidity": 5823.865,
     "net_liquidity_4w_change": 15.684,
-    "net_liquidity_13w_change": 23.939,
+    "net_liquidity_13w_change": 24.108,
     "bank_reserves_4w_change": 32.046,
     "bank_treasury_agency_4w_change": -8.253,
     "slr_balance_sheet_load_4w_change": 23.793,
@@ -50,17 +50,17 @@
     "dollar_index": 125.88,
     "dollar_4w_change": 1.777,
     "vix": 15.68,
-    "vix_4w_change": -12.61,
+    "vix_4w_change": -11.12,
     "sp500": 7378.44,
     "nasdaq": 27865.043,
-    "sp500_13w_change_pct": -4.251,
+    "sp500_13w_change_pct": -4.227,
     "sp500_forward_5d": null,
     "sp500_forward_10d": null,
     "treasury_issuance_7d": 0.0,
     "treasury_issuance_28d": 0.0,
     "treasury_issuance_next_7d": 0.0,
-    "liquidity_plumbing_score": 52.139,
-    "liquidity_score": 56.923,
+    "liquidity_plumbing_score": 52.137,
+    "liquidity_score": 56.641,
     "regime_label": "Supportive",
     "sp500_forward_20d": null,
     "sp500_forward_60d": null,
@@ -88,19 +88,19 @@
     "tsp_equity_ift_m": 84.0,
     "retirement_flow_signal": -340.0,
     "credit_override": false,
-    "score_net_liquidity": 53.207,
-    "score_bank_reserves": 57.709,
+    "score_net_liquidity": 53.197,
+    "score_bank_reserves": 57.792,
     "score_treasury_supply": 76.277,
-    "score_repo_spread": 44.214,
-    "score_slr_load": 47.127,
-    "score_real_yield": 47.017,
-    "score_credit": 65.946,
-    "score_dollar": 37.457,
-    "score_vix": 90.956,
-    "macro_regime_score": 0.28,
+    "score_repo_spread": 44.158,
+    "score_slr_load": 47.065,
+    "score_real_yield": 47.05,
+    "score_credit": 66.091,
+    "score_dollar": 37.564,
+    "score_vix": 85.706,
+    "macro_regime_score": 0.27,
     "macro_regime_score_label": "Neutral / transition",
-    "confidence_score": 45,
-    "confidence_label": "medium"
+    "confidence_score": 29,
+    "confidence_label": "low"
   },
   "treasury_cash_context": {
     "latest_operating_cash_bn": 905.768,
@@ -136,19 +136,19 @@
       },
       {
         "category": "DHS - Customs Duties, Taxes, and Fees",
-        "private_cash_effect_bn": -21.28
+        "private_cash_effect_bn": -21.29
       }
     ],
     "sign_convention": "positive = Treasury withdrawal / private-sector cash injection; negative = Treasury deposit / private-sector cash drain"
   },
   "treasury_auction_context": {
-    "score": 49.7,
+    "score": 48.3,
     "state": "Neutral",
     "coverage": 5,
     "latest_auction_date": "2026-10-08",
-    "average_bid_to_cover_delta": -0.00575000000000001,
-    "average_dealer_share_delta_pp": 2.308567170013612,
-    "average_indirect_share_delta_pp": 2.198449245416157,
+    "average_bid_to_cover_delta": 0.01974999999999998,
+    "average_dealer_share_delta_pp": -1.0180131007979134,
+    "average_indirect_share_delta_pp": -0.10588120291211993,
     "recent_coupon_auctions": [
       {
         "auction_date": "2026-10-08",
@@ -245,29 +245,6 @@
       {
         "auction_date": "2026-09-23",
         "security_type": "Note",
-        "security_term": "2-Year",
-        "term_key": "note|2-year",
-        "bid_to_cover_ratio": 2.63,
-        "total_accepted": 28000087000.0,
-        "primary_dealer_share_pct": 40.89933720563083,
-        "indirect_share_pct": 59.063789694653444,
-        "direct_share_pct": 0.0,
-        "high_yield": null,
-        "high_discount_rate": null,
-        "offering_amt": 28000000000.0,
-        "cusip": "91282CRD5",
-        "same_term_prior_n": 8,
-        "bid_to_cover_prior_avg": 2.94,
-        "bid_to_cover_delta": -0.31000000000000005,
-        "dealer_share_prior_avg_pct": 20.514758124771742,
-        "dealer_share_delta_pp": 20.384579080859087,
-        "indirect_share_prior_avg_pct": 58.37471674204831,
-        "indirect_share_delta_pp": 0.6890729526051373,
-        "quality_score": 28.7
-      },
-      {
-        "auction_date": "2026-09-23",
-        "security_type": "Note",
         "security_term": "5-Year",
         "term_key": "note|5-year",
         "bid_to_cover_ratio": 2.21,
@@ -287,6 +264,29 @@
         "indirect_share_prior_avg_pct": 57.8126892893289,
         "indirect_share_delta_pp": -10.832579289036246,
         "quality_score": 37.9
+      },
+      {
+        "auction_date": "2026-09-23",
+        "security_type": "Note",
+        "security_term": "2-Year",
+        "term_key": "note|2-year",
+        "bid_to_cover_ratio": 2.63,
+        "total_accepted": 28000087000.0,
+        "primary_dealer_share_pct": 40.89933720563083,
+        "indirect_share_pct": 59.063789694653444,
+        "direct_share_pct": 0.0,
+        "high_yield": null,
+        "high_discount_rate": null,
+        "offering_amt": 28000000000.0,
+        "cusip": "91282CRD5",
+        "same_term_prior_n": 8,
+        "bid_to_cover_prior_avg": 2.94,
+        "bid_to_cover_delta": -0.31000000000000005,
+        "dealer_share_prior_avg_pct": 20.514758124771742,
+        "dealer_share_delta_pp": 20.384579080859087,
+        "indirect_share_prior_avg_pct": 58.37471674204831,
+        "indirect_share_delta_pp": 0.6890729526051373,
+        "quality_score": 28.7
       },
       {
         "auction_date": "2026-09-15",
@@ -313,16 +313,16 @@
       }
     ],
     "reasons": [
-      "same-tenor bid-to-cover delta -0.01",
-      "dealer share delta +2.3 pp",
-      "indirect share delta +2.2 pp"
+      "same-tenor bid-to-cover delta +0.02",
+      "dealer share delta -1.0 pp",
+      "indirect share delta -0.1 pp"
     ],
     "definition": "same-tenor relative demand; lower bid-to-cover, higher dealer share, and lower indirect share reduce the score"
   },
   "pillars": {
     "macro_regime": {
       "label": "Macro risk regime",
-      "score": 56.923,
+      "score": 56.641,
       "state": "Neutral"
     },
     "net_liquidity": {
@@ -398,17 +398,17 @@
     },
     "auction_absorption": {
       "label": "Treasury auction absorption",
-      "score": 49.7,
+      "score": 48.3,
       "state": "Neutral",
       "coverage": 5,
       "reasons": [
-        "same-tenor bid-to-cover delta -0.01",
-        "dealer share delta +2.3 pp",
-        "indirect share delta +2.2 pp"
+        "same-tenor bid-to-cover delta +0.02",
+        "dealer share delta -1.0 pp",
+        "indirect share delta -0.1 pp"
       ],
-      "average_bid_to_cover_delta": -0.00575000000000001,
-      "average_dealer_share_delta_pp": 2.308567170013612,
-      "average_indirect_share_delta_pp": 2.198449245416157
+      "average_bid_to_cover_delta": 0.01974999999999998,
+      "average_dealer_share_delta_pp": -1.0180131007979134,
+      "average_indirect_share_delta_pp": -0.10588120291211993
     }
   },
   "sources": [
@@ -426,7 +426,7 @@
       "change_short": -0.019999999999999574,
       "change_medium": 0.26000000000000023,
       "zscore": 2.4422690886750824,
-      "age_days": 1,
+      "age_days": 2,
       "error": null
     },
     {
@@ -443,7 +443,7 @@
       "change_short": 0.0,
       "change_medium": 0.27,
       "zscore": 0.8699066254777517,
-      "age_days": 2,
+      "age_days": 3,
       "error": null
     },
     {
@@ -460,7 +460,7 @@
       "change_short": 0.020000000000000462,
       "change_medium": 0.25000000000000044,
       "zscore": 2.4219242250453616,
-      "age_days": 2,
+      "age_days": 3,
       "error": null
     },
     {
@@ -477,7 +477,7 @@
       "change_short": -171.2621319916202,
       "change_medium": 32.73371719511988,
       "zscore": 0.9219943746796492,
-      "age_days": 1,
+      "age_days": 2,
       "error": null
     },
     {
@@ -528,7 +528,7 @@
       "change_short": 1302.0,
       "change_medium": 26642.0,
       "zscore": -0.10742486010904925,
-      "age_days": 14,
+      "age_days": 15,
       "error": null
     },
     {
@@ -545,7 +545,7 @@
       "change_short": -7154.717641110299,
       "change_medium": 55317.08200285002,
       "zscore": 1.8649522835908536,
-      "age_days": 23,
+      "age_days": 24,
       "error": null
     },
     {
@@ -562,7 +562,7 @@
       "change_short": 104849.63125857012,
       "change_medium": 28657.269741590135,
       "zscore": 1.6993036350143813,
-      "age_days": 23,
+      "age_days": 24,
       "error": null
     },
     {
@@ -579,7 +579,7 @@
       "change_short": 61598.896006839816,
       "change_medium": 54413.89253389998,
       "zscore": -0.2247253171715476,
-      "age_days": 23,
+      "age_days": 24,
       "error": null
     },
     {
@@ -595,8 +595,8 @@
       "latest_value": 905.768,
       "change_short": -29.937000000000012,
       "change_medium": 6.97199999999998,
-      "zscore": -0.37239041190226546,
-      "age_days": 1,
+      "zscore": -0.38640700764065466,
+      "age_days": 2,
       "error": null
     },
     {
@@ -612,8 +612,8 @@
       "latest_value": 20.87900000000002,
       "change_short": 59.871999999999986,
       "change_medium": -13.954999999999828,
-      "zscore": 0.29051803062554354,
-      "age_days": 1,
+      "zscore": 0.3112159008393223,
+      "age_days": 2,
       "error": null
     },
     {
@@ -626,11 +626,11 @@
       "mnemonic": null,
       "resolution": "official fiscaldata API",
       "latest_date": "2026-10-08",
-      "latest_value": 49.7,
-      "change_short": -0.00575000000000001,
-      "change_medium": 2.308567170013612,
+      "latest_value": 48.3,
+      "change_short": 0.01974999999999998,
+      "change_medium": -1.0180131007979134,
       "zscore": null,
-      "age_days": 76,
+      "age_days": 77,
       "error": null
     }
   ],
