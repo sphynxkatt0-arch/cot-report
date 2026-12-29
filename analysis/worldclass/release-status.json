@@ -1,97 +1,89 @@
 {
   "schema_version": 2,
-  "state": "DELAYED",
-  "generated_at_utc": "2026-12-29T04:02:43Z",
+  "state": "LIVE",
+  "generated_at_utc": "2026-12-29T19:49:24Z",
   "latest_cot_report_date": "2026-12-21",
-  "expected_cot_report_date": "2026-12-22",
+  "expected_cot_report_date": "2026-12-21",
   "model": {
     "model_version": "1.3.0",
     "model_spec_hash": "a78c87e61dadb513bac3f844c4c7cc3c134deb495d187e0ebe5128c1ae15251e"
   },
   "market_states": {
     "sp500": {
-      "state": "DELAYED",
+      "state": "LIVE",
       "latest_cot_report_date": "2026-12-21",
-      "expected_cot_report_date": "2026-12-22"
+      "expected_cot_report_date": "2026-12-21"
     },
     "nq": {
-      "state": "DELAYED",
+      "state": "LIVE",
       "latest_cot_report_date": "2026-12-21",
-      "expected_cot_report_date": "2026-12-22"
+      "expected_cot_report_date": "2026-12-21"
     },
     "vix": {
-      "state": "DELAYED",
+      "state": "LIVE",
       "latest_cot_report_date": "2026-12-21",
-      "expected_cot_report_date": "2026-12-22"
+      "expected_cot_report_date": "2026-12-21"
     },
     "rty": {
-      "state": "DELAYED",
+      "state": "LIVE",
       "latest_cot_report_date": "2026-12-21",
-      "expected_cot_report_date": "2026-12-22"
+      "expected_cot_report_date": "2026-12-21"
     },
     "dow": {
-      "state": "DELAYED",
+      "state": "LIVE",
       "latest_cot_report_date": "2026-12-21",
-      "expected_cot_report_date": "2026-12-22"
+      "expected_cot_report_date": "2026-12-21"
     },
     "gold": {
-      "state": "DELAYED",
+      "state": "LIVE",
       "latest_cot_report_date": "2026-12-21",
-      "expected_cot_report_date": "2026-12-22"
+      "expected_cot_report_date": "2026-12-21"
     },
     "silver": {
-      "state": "DELAYED",
+      "state": "LIVE",
       "latest_cot_report_date": "2026-12-21",
-      "expected_cot_report_date": "2026-12-22"
+      "expected_cot_report_date": "2026-12-21"
     }
   },
   "markets": {
     "sp500": {
-      "status": "DELAYED",
+      "status": "LIVE",
       "latest_report_date": "2026-12-21",
-      "expected_report_date": "2026-12-22"
+      "expected_report_date": "2026-12-21"
     },
     "nq": {
-      "status": "DELAYED",
+      "status": "LIVE",
       "latest_report_date": "2026-12-21",
-      "expected_report_date": "2026-12-22"
+      "expected_report_date": "2026-12-21"
     },
     "vix": {
-      "status": "DELAYED",
+      "status": "LIVE",
       "latest_report_date": "2026-12-21",
-      "expected_report_date": "2026-12-22"
+      "expected_report_date": "2026-12-21"
     },
     "rty": {
-      "status": "DELAYED",
+      "status": "LIVE",
       "latest_report_date": "2026-12-21",
-      "expected_report_date": "2026-12-22"
+      "expected_report_date": "2026-12-21"
     },
     "dow": {
-      "status": "DELAYED",
+      "status": "LIVE",
       "latest_report_date": "2026-12-21",
-      "expected_report_date": "2026-12-22"
+      "expected_report_date": "2026-12-21"
     },
     "gold": {
-      "status": "DELAYED",
+      "status": "LIVE",
       "latest_report_date": "2026-12-21",
-      "expected_report_date": "2026-12-22"
+      "expected_report_date": "2026-12-21"
     },
     "silver": {
-      "status": "DELAYED",
+      "status": "LIVE",
       "latest_report_date": "2026-12-21",
-      "expected_report_date": "2026-12-22"
+      "expected_report_date": "2026-12-21"
     }
   },
-  "delayed_markets": [
-    "sp500",
-    "nq",
-    "vix",
-    "rty",
-    "dow",
-    "gold",
-    "silver"
-  ],
-  "message": "Expected CFTC report for 2026-12-22 is missing for: sp500, nq, vix, rty, dow, gold, silver; serving each market's last valid observation.",
+  "delayed_markets": [],
+  "message": "Validated current CFTC report 2026-12-21 across all required markets.",
   "markets_validated": [
     "sp500",
     "nq",
@@ -115,7 +107,7 @@
   "macro_plumbing": {
     "state": "LIVE",
     "model_version": "macro-liquidity-control-room-v1.2",
-    "generated_at_utc": "2026-12-29T04:01:47.231373+00:00",
+    "generated_at_utc": "2026-12-29T19:48:24.743054+00:00",
     "source_coverage_ratio": 0.385,
     "source_coverage_label": "Low",
     "available_external_pillars": [
@@ -137,27 +129,27 @@
     ]
   },
   "performance_gzip_bytes": {
-    "worldclass_dashboard.html": 4459,
+    "worldclass_dashboard.html": 5114,
     "worldclass/styles.css": 5471,
     "worldclass/live-track-record-panel.css": 1791,
-    "worldclass/bootstrap.js": 7525,
-    "worldclass/live-track-record-panel.js": 3435,
+    "worldclass/bootstrap.js": 8344,
+    "worldclass/live-track-record-panel.js": 3547,
     "worldclass/taxonomy-governance.js": 3096,
-    "worldclass/base.json": 803225,
+    "worldclass/base.json": 803154,
     "worldclass/metals.json": 93421,
-    "worldclass/app.js": 13756,
+    "worldclass/app.js": 14439,
     "worldclass/enhancements.css": 1094,
     "worldclass/kpi-accent.css": 426,
     "worldclass/terminal-v3.css": 2593,
-    "worldclass/sentiment-panel.css": 1702,
+    "worldclass/sentiment-panel.css": 1731,
     "worldclass/enhancements.js": 3330,
-    "worldclass/sentiment-panel.js": 2209,
+    "worldclass/sentiment-panel.js": 2449,
     "worldclass/terminal-v3.js": 7486,
-    "worldclass/market-sentiment.json": 42893,
+    "worldclass/market-sentiment.json": 43248,
     "worldclass/live-track-record.json": 113329,
-    "worldclass/release-status.json": 1107,
-    "initial_total": 1112348,
-    "deferred_after_load_total": 130636,
+    "worldclass/release-status.json": 1108,
+    "initial_total": 1115171,
+    "deferred_after_load_total": 130377,
     "budget": 1250000
   }
 }
