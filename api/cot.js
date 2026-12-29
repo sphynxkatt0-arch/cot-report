@@ -352,6 +352,30 @@ export function buildMarket(market, tffRows, legacyRows) {
   };
 }
 
+export async function buildCotPayload() {
+  const [tffRows, legacyRows] = await Promise.all([
+    fetchDataset(TFF_DATASET, TFF_FIELDS),
+    fetchDataset(LEGACY_DATASET, LEGACY_FIELDS),
+  ]);
+
+  const markets = Object.fromEntries(
+    Object.entries(MARKETS).map(([key, market]) => [key, buildMarket(market, tffRows, legacyRows)]),
+  );
+  const reportDates = Object.values(markets).map((market) => market.reportDate).filter(Boolean);
+  const latestReportDate = reportDates.sort().at(-1) ?? null;
+  return {
+    source: {
+      publisher: 'U.S. Commodity Futures Trading Commission',
+      tffDataset: TFF_DATASET,
+      legacyDataset: LEGACY_DATASET,
+      methodology: 'Consolidated futures-only rows, exact CFTC contract codes 13874+ and 20974+.',
+    },
+    latestReportDate,
+    fetchedAt: new Date().toISOString(),
+    markets,
+  };
+}
+
 export default async function handler(request, response) {
   if (request.method !== 'GET') {
     response.setHeader('Allow', 'GET');
@@ -359,33 +383,14 @@ export default async function handler(request, response) {
   }
 
   try {
-    const [tffRows, legacyRows] = await Promise.all([
-      fetchDataset(TFF_DATASET, TFF_FIELDS),
-      fetchDataset(LEGACY_DATASET, LEGACY_FIELDS),
-    ]);
-
-    const markets = Object.fromEntries(
-      Object.entries(MARKETS).map(([key, market]) => [key, buildMarket(market, tffRows, legacyRows)]),
-    );
-    const reportDates = Object.values(markets).map((market) => market.reportDate).filter(Boolean);
-    const latestReportDate = reportDates.sort().at(-1) ?? null;
+    const payload = await buildCotPayload();
 
     // This endpoint is the runtime freshness authority for the dashboard. A
     // near-day edge cache can pin the previous Tuesday report across Friday's
     // CFTC release, so keep the shared cache deliberately short.
     response.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=60');
     response.setHeader('Access-Control-Allow-Origin', '*');
-    return response.status(200).json({
-      source: {
-        publisher: 'U.S. Commodity Futures Trading Commission',
-        tffDataset: TFF_DATASET,
-        legacyDataset: LEGACY_DATASET,
-        methodology: 'Consolidated futures-only rows, exact CFTC contract codes 13874+ and 20974+.',
-      },
-      latestReportDate,
-      fetchedAt: new Date().toISOString(),
-      markets,
-    });
+    return response.status(200).json(payload);
   } catch (error) {
     console.error('COT refresh failed', error);
     response.setHeader('Cache-Control', 'no-store');

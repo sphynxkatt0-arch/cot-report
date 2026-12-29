@@ -26,6 +26,10 @@ Active threshold selection is horizon-specific. Each active actor row records `h
 
 `regime_backtest.json` is reserved for the explicitly labeled regime/model estimate family. The retired `backtest.json` nearest-analog surface must not be mounted in Market; presenting it beside the governed edge created a second incompatible "backtest" result for the same market/report selection.
 
+## Current COT data source
+
+For S&P 500 and Nasdaq-100, the current COT score and actor percentiles are ranked against the full CFTC history for each contract (back to 2010), as computed by `api/cot.js`. Every host uses that calculation. `bootstrap.js` waits up to 3 s for `/api/cot`; if the API is missing (GitHub Pages), failing or slow, it paints from `worldclass/cot-api-snapshot.json`, which the deploy builds from the same code with `analysis/build_cot_api_snapshot.mjs`. A late live response replaces the snapshot and every surface re-renders on `cot:live-api-ready`. A snapshot never overrides `release-status.json` freshness, because it is only as new as the deploy. The 4W score change compares with the report four releases back, matching the governed regime builder. Other markets use the static research bundle.
+
 ## Mounting rules
 
 No feature module may `prepend()` a new application to `<main>` or insert a competing top-level dashboard after the instrument bar. Research and live modules mount directly into their named workspaces. Data enhancements mount relative to anchors already inside `#dataWorkspace`, which keeps their DOM ownership contained automatically.

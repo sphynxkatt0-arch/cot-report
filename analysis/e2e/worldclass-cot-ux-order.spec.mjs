@@ -287,7 +287,7 @@ test('Market view includes holdings history, controls and analytical components'
   expect(chart.title).toMatch(/Nasdaq-100.*positioning/i);
 });
 
-test('Market workbench COT score and actor percentiles use the governed full-history artifacts', async ({ page }) => {
+test('Market workbench COT score and actor percentiles use full CFTC history', async ({ page }) => {
   test.setTimeout(90_000);
   const cases = [
     { market: 'sp500' },
@@ -307,9 +307,11 @@ test('Market workbench COT score and actor percentiles use the governed full-his
     await expect(page.locator('#cotScorePanel')).toBeVisible();
 
     const expected = await page.evaluate(async ({ currentMarket, requestedReport }) => {
-      const [regime, current] = await Promise.all([
+      const [regime, current, published, spec] = await Promise.all([
         fetch('worldclass/regime_backtest.json', { cache: 'no-store' }).then(response => response.json()),
-        fetch('worldclass/cot-current-state.json', { cache: 'no-store' }).then(response => response.json())
+        fetch('worldclass/cot-current-state.json', { cache: 'no-store' }).then(response => response.json()),
+        fetch('worldclass/cot-api-snapshot.json', { cache: 'no-store' }).then(response => response.ok ? response.json() : null),
+        fetch('worldclass/model-spec.json', { cache: 'no-store' }).then(response => response.json())
       ]);
       const dataset = requestedReport
         || window.__COT_REPORT_TAXONOMY__?.datasetForMarket?.(currentMarket)
@@ -320,11 +322,32 @@ test('Market workbench COT score and actor percentiles use the governed full-his
         .find(([key, value]) => key.startsWith(actorPrefix) && Number.isFinite(Number(value?.position_percentile)))
         || null;
       const actor = actorEntry?.[1] || null;
+      const actorKey = actorEntry?.[0]?.slice(actorPrefix.length) || null;
+      // S&P and Nasdaq are scored from the /api/cot payload (full CFTC history
+      // since 2010). Static hosts read the published copy of that payload.
+      const latest = published?.markets?.[currentMarket]?.history?.[dataset]?.at(-1) || null;
+      if (latest) {
+        let sum = 0, total = 0;
+        for (const [key, weight] of Object.entries(spec.score_models[dataset].category_weights)) {
+          if (!weight) continue;
+          sum += weight * (latest[`${key}_position_percentile`] - 50);
+          total += Math.abs(weight);
+        }
+        const score = Math.max(0, Math.min(100, 50 + sum / total));
+        return {
+          dataset,
+          score,
+          state: score >= spec.thresholds.bullish ? 'BULLISH' : score <= spec.thresholds.bearish ? 'BEARISH' : 'NEUTRAL',
+          actorKey,
+          actorLabel: actor?.actor_label || null,
+          actorPercentile: actorKey ? latest[`${actorKey}_position_percentile`] ?? null : null
+        };
+      }
       return {
         dataset,
         score: governed?.cot_score,
         state: String(governed?.cot_state || '').toUpperCase(),
-        actorKey: actorEntry?.[0]?.slice(actorPrefix.length) || null,
+        actorKey,
         actorLabel: actor?.actor_label || null,
         actorPercentile: actor?.position_percentile ?? null
       };

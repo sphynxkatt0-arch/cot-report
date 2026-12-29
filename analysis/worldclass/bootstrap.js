@@ -293,7 +293,7 @@
     base.bundle_meta = { ...(base.bundle_meta || {}), runtime_cot_api: {
       latest_report_date: reportDay(api.latestReportDate),
       fetched_at: api.fetchedAt || null,
-      authority: "/api/cot",
+      authority: api.snapshot ? "worldclass/cot-api-snapshot.json" : "/api/cot",
       markets: Object.keys(api.markets || {})
     } };
     return base;
@@ -305,6 +305,7 @@
     const base = window.__COT_WORLDCLASS_BASE__;
     if (!base?.COT_DATA || !window.__COT_LIVE_API__?.markets) return current;
     const all = { ...(current?.all_taxonomy_actor_states || {}), ...(current?.actor_states || {}) };
+    const overlaid = new Set();
     for (const market of ['sp500', 'nq']) for (const dataset of ['tff', 'legacy']) {
       const payload = base.COT_DATA[dataset]?.[market], records = payload?.records || [];
       const row = records.at(-1), prior = records.at(-2);
@@ -312,11 +313,12 @@
       const comparable = prior && row.prior_report_date === prior.date;
       for (const [actor, label] of Object.entries(payload.categories || {})) {
         const series = `${dataset}:${market}:${actor}`, old = all[series] || {};
+        overlaid.add(series);
         const get = suffix => finiteNumber(row[`${actor}_${suffix}`]);
         const level = get('net_oi_pct'), before = comparable ? finiteNumber(prior[`${actor}_net_oi_pct`]) : null;
         const delta = level !== null && before !== null ? level - before : null;
         const dl = get('delta_long'), ds = get('delta_short'), dn = get('delta_net');
-        all[series] = { ...old, series, dataset, market, actor, actor_label: label,
+        all[series] = { ...old, series, dataset, market, actor, actor_label: old.actor_label || label,
           report_date_tuesday: row.date, release_date_friday: row.release_date || null,
           availability_at_utc: null, availability_source_type: row.release_source || 'UNVERIFIED', signal_date: row.release_date || null,
           observed_at_utc: window.__COT_LIVE_API__.fetchedAt,
@@ -332,8 +334,12 @@
       }
     }
     const selected = current?.presentation_selection?.financial_report;
+    // Keep the presentation set: rows already shown plus rows the overlay
+    // refreshed. all_taxonomy also holds e.g. Legacy rows for Gold and Silver.
+    const shown = current?.actor_states || {};
     return { ...current, all_taxonomy_actor_states: all,
-      actor_states: Object.fromEntries(Object.entries(all).filter(([, row]) => !selected || !['tff', 'legacy'].includes(row.dataset) || row.dataset === selected)) };
+      actor_states: Object.fromEntries(Object.entries(all).filter(([series, row]) => (series in shown || overlaid.has(series))
+        && (!selected || !['tff', 'legacy'].includes(row.dataset) || row.dataset === selected))) };
   }
 
   function scoreAt(dataset, row) {
@@ -382,8 +388,9 @@
     if (!row?.runtime_authority) return snapshotRegimeCurrent(dataset, market, fallback);
     const score = scoreAt(dataset, row), thresholds = window.__COT_WORLDCLASS_BASE__?.MODEL_SPEC?.thresholds || {};
     const cotState = score === null ? 'unavailable' : score >= (thresholds.bullish ?? 60) ? 'bullish' : score <= (thresholds.bearish ?? 40) ? 'bearish' : 'neutral';
-    const beforeDate = new Date(`${row.date}T12:00:00Z`); beforeDate.setUTCDate(beforeDate.getUTCDate() - 28);
-    const priorScore = scoreAt(dataset, records.find(r => r.date === beforeDate.toISOString().slice(0, 10)));
+    // Same rule as the governed regime builder: four reports back, not 28
+    // calendar days, so holiday-shifted report dates still find the prior row.
+    const priorScore = scoreAt(dataset, records.at(-5));
     return { ...fallback, report_date: row.date, release_target_date: row.release_date || null,
       cot_score: score, cot_state: cotState, cot_score_delta_4w: score !== null && priorScore !== null ? score - priorScore : null,
       combined_state: `${cotState} COT / ${fallback?.macro_state || 'unavailable'} macro`, runtime_authority: '/api/cot' };
@@ -542,11 +549,28 @@
     currentStateSnapshot = await response.json();
   }
 
+  // Static hosts such as GitHub Pages have no serverless API. The deploy
+  // publishes the same payload, so they score the current report from the same
+  // full CFTC history as /api/cot.
+  async function loadPublishedCotApi() {
+    const response = await originalFetch(versionedAsset("worldclass/cot-api-snapshot.json"));
+    if (!response.ok) throw new Error(`cot-api-snapshot.json HTTP ${response.status}`);
+    const payload = await response.json();
+    if (!payload?.latestReportDate || !payload?.markets?.sp500 || !payload?.markets?.nq) throw new Error("cot-api-snapshot.json is incomplete");
+    return { ...payload, snapshot: payload.snapshot || { generator: "unknown" } };
+  }
+
+  function useCotApi(base, api) {
+    window.__COT_LIVE_API__ = api;
+    // A published snapshot is only as new as the deploy, so release-status.json
+    // keeps the freshness verdict; only the live API may override it.
+    runtimeReleaseOverride = api.snapshot ? null : buildRuntimeReleaseOverride(api);
+    mergeLiveCotApi(base, api);
+  }
+
   function applyLiveApiOverlay(base, liveApi) {
     if (!base || !liveApi) return;
-    window.__COT_LIVE_API__ = liveApi;
-    runtimeReleaseOverride = buildRuntimeReleaseOverride(liveApi);
-    mergeLiveCotApi(base, liveApi);
+    useCotApi(base, liveApi);
     installSharedBase(base, window.__COT_BOOTSTRAP_SOURCE__ || "compact-base");
     window.dispatchEvent(new CustomEvent("cot:live-api-ready", { detail: { liveApi } }));
   }
@@ -556,26 +580,26 @@
       console.warn("Current COT state snapshot unavailable; governed scores use the regime file only.", error);
     });
     const liveApiPromise = loadLiveCotApi().catch(error => {
-      console.warn("Live /api/cot unavailable; retaining validated static COT bundle.", error);
+      console.warn("Live /api/cot unavailable; using the published CFTC snapshot.", error);
       return null;
     });
     // Never stall initial paint for 30s on a cold /api/cot function. Warm responses
-    // take about 2s, so wait up to 3s before painting; later responses are
-    // overlaid and every surface re-renders on cot:live-api-ready.
+    // take about 2s, so wait up to 3s, then paint from the published snapshot;
+    // later live responses are overlaid and every surface re-renders on
+    // cot:live-api-ready.
     const fastLiveApi = Promise.race([
       liveApiPromise,
       new Promise(resolve => window.setTimeout(() => resolve(null), 3000))
-    ]);
+    ]).then(api => api || loadPublishedCotApi().catch(error => {
+      console.warn("Published CFTC snapshot unavailable; retaining validated static COT bundle.", error);
+      return null;
+    }));
     let loadedBase = null;
     try {
       const base = await loadCompactBase();
       loadedBase = base;
       const liveApi = await fastLiveApi;
-      if (liveApi) {
-        window.__COT_LIVE_API__ = liveApi;
-        runtimeReleaseOverride = buildRuntimeReleaseOverride(liveApi);
-        mergeLiveCotApi(base, liveApi);
-      }
+      if (liveApi) useCotApi(base, liveApi);
       await snapshotPromise;
       installSharedBase(base, "compact-base");
     } catch (compactError) {
@@ -584,11 +608,7 @@
         const base = await loadLegacyBase();
         loadedBase = base;
         const liveApi = await fastLiveApi;
-        if (liveApi) {
-          window.__COT_LIVE_API__ = liveApi;
-          runtimeReleaseOverride = buildRuntimeReleaseOverride(liveApi);
-          mergeLiveCotApi(base, liveApi);
-        }
+        if (liveApi) useCotApi(base, liveApi);
         await snapshotPromise;
         installSharedBase(base, "legacy-html-runtime-recovery");
         console.info("Recovered COT, price and macro data with canonical model metadata.");
@@ -598,9 +618,10 @@
     }
     loadApp();
     schedulePlotly();
-    if (loadedBase && !window.__COT_LIVE_API__) {
+    const awaitingLiveApi = () => !window.__COT_LIVE_API__ || Boolean(window.__COT_LIVE_API__.snapshot);
+    if (loadedBase && awaitingLiveApi()) {
       liveApiPromise.then(lateApi => {
-        if (lateApi && !window.__COT_LIVE_API__) applyLiveApiOverlay(loadedBase, lateApi);
+        if (lateApi && awaitingLiveApi()) applyLiveApiOverlay(loadedBase, lateApi);
       });
     }
   }

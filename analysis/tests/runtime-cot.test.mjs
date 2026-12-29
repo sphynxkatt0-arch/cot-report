@@ -117,6 +117,20 @@ test('current data keeps report filtering, release date and score coherent', () 
   assert.equal(regime.cot_score_delta_4w, null);
 });
 
+test('4W score change compares with the report four releases back on holiday-shifted dates', () => {
+  const longs = { '2026-11-24': 80000, '2026-12-01': 60000, '2026-12-08': 70000,
+    '2026-12-14': 100000, '2026-12-16': 85000, '2026-12-21': 95000 };
+  const rows = Object.entries(longs).reverse()
+    .map(([date, long]) => sourceRow(date, { noncomm_positions_long_all: String(long) }));
+  const records = reportHistory(rows, 'legacy');
+  const base = { COT_DATA: { legacy: { nq: { categories: { noncommercial: 'Noncommercial' }, records } } },
+    MODEL_SPEC: { score_models: { legacy: { category_weights: { noncommercial: 1 } } } } };
+  const regime = coherence(base).regimeCurrent('legacy', 'nq', { report_date: '2026-09-01', cot_score: 61 });
+  assert.equal(records.at(-5).date, '2026-12-01');
+  assert.equal(regime.cot_score, 4.5 / 6 * 100);
+  assert.equal(regime.cot_score_delta_4w, 4.5 / 6 * 100 - 25);
+});
+
 function edgeModel() {
   const context = { window: {} };
   vm.runInNewContext(readFileSync(new URL('../worldclass/current-edge-model.js', import.meta.url), 'utf8'), context);

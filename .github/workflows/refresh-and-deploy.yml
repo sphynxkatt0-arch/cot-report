@@ -103,6 +103,13 @@ jobs:
         run: echo '::warning::Raw source refresh failed; deployment will retain last-valid normalized source where available.'
       - name: Build compact browser data bundle
         run: python analysis/build_worldclass_bundle.py
+      - name: '[CFTC_AVAILABLE] publish /api/cot snapshot for static hosts'
+        id: cot_api_snapshot
+        continue-on-error: true
+        run: node analysis/build_cot_api_snapshot.mjs
+      - name: Warn if /api/cot snapshot failed
+        if: steps.cot_api_snapshot.outcome == 'failure'
+        run: echo '::warning::CFTC snapshot refresh failed; GitHub Pages keeps the last published /api/cot snapshot.'
       - name: Restore last-valid deployed caches and full-history source
         shell: bash
         continue-on-error: true
