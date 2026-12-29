@@ -37,6 +37,11 @@
   letter-spacing: .01em;
 }
 
+.sentiment-date.stale span {
+  color: var(--amber, #f4b64e);
+  font-weight: 600;
+}
+
 .sentiment-summary-grid {
   display: grid;
   grid-template-columns: minmax(245px, 1.55fr) repeat(4, minmax(104px, .7fr));

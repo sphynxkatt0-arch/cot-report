@@ -32,9 +32,14 @@ test('Market is the default decision surface and includes the analytical workben
   await expect(page.locator('.decision-chips')).toContainText('Governed COT score');
   await expect(page.locator('.decision-chips')).toContainText('4W score change');
   await expect(page.locator('.decision-chips > *')).toHaveCount(4);
+  await expect(page.locator('.decision-chips')).toContainText('Sentiment');
+  await expect(page.locator('[data-health-chip]')).toHaveCount(0);
+  await expect(page.locator('#freshnessPill')).toBeHidden();
   await expect(page.locator('#dataWorkspace')).toBeVisible();
-  await expect(page.locator('.workbench-panel')).toBeHidden();
-  for (const id of ['edgeFold', 'weekFold', 'chartFold', 'positioningFold', 'macroFold', 'methodologyFold']) {
+  // The chart starts open on a first visit; the other sections stay collapsed.
+  await expect(page.locator('#chartFold')).toHaveAttribute('open', '');
+  await expect(page.locator('.workbench-panel')).toBeVisible();
+  for (const id of ['edgeFold', 'weekFold', 'positioningFold', 'macroFold', 'sentimentFold', 'methodologyFold']) {
     await expect(page.locator(`#${id}`)).not.toHaveAttribute('open', '');
   }
 
@@ -50,8 +55,11 @@ test('Market is the default decision surface and includes the analytical workben
   expect(bounds.latest).toBeGreaterThan(bounds.read);
 
   await expect(page.locator('#cotIntelligence')).toBeHidden();
-  await openFold(page, 'chartFold');
-  await expect(page.locator('.workbench-panel')).toBeVisible();
+  await page.locator('#chartFold > summary').click();
+  await expect(page.locator('#chartFold')).not.toHaveAttribute('open', '');
+  await page.reload();
+  await page.waitForFunction(() => document.documentElement.classList.contains('cot-worldclass-ux-ready'));
+  await expect(page.locator('#chartFold')).not.toHaveAttribute('open', '');
 });
 
 test('latest COT rows expose canonical net, long and short weekly deltas for the selected market', async ({ page }) => {
@@ -201,7 +209,9 @@ test('Research restores the deep evidence surface without reopening chart contro
   await expect(page.locator('#cotIntelligence .cot-intel-tabs')).toHaveCount(0);
   await expect(page.locator('#cotIntelligence [data-cot-tab]')).toHaveCount(0);
   await expect(page.locator('#cotIntelligence .cot-research-primary')).toBeVisible();
-  await expect(page.locator('#cotIntelligence .cot-research-fold')).toHaveCount(3);
+  await expect(page.locator('#cotIntelligence .cot-research-fold')).toHaveCount(4);
+  await expect(page.locator('#cotResearchActiveEdges')).toBeVisible();
+  await expect(page.locator('#cotResearchActiveEdges')).toContainText(/Active threshold evidence/i);
   await expect(page.locator('.controls-surface')).toBeHidden();
   await expect(page.locator('.workbench-panel')).toBeHidden();
   await expect(page.locator('.methodology')).toBeHidden();
@@ -371,6 +381,7 @@ test('price overlays follow the selected market and multi-market indexing uses o
 });
 
 test('Market keeps one governed edge headline and does not mount a second data/backtest edge', async ({ page }) => {
+  const fingerprints = [];
   for (const report of ['tff', 'legacy']) {
     await open(page, `?market=sp500&horizon=1w&view=today&report=${report}`);
 
@@ -378,11 +389,14 @@ test('Market keeps one governed edge headline and does not mount a second data/b
     const expected = await page.evaluate(() => {
       const model = window.__COT_CURRENT_EDGE_MODEL__;
       const directional = new Set(['PRIMARY_DIRECTIONAL', 'SECONDARY_DIRECTIONAL']);
-      const top = model.rankedEdges(model.state.horizon, model.state.market)
+      const top = model.rankedEdges(model.state.horizon, model.state.market, { validatedOnly: true })
         .find(item => directional.has(item?.row?.actor_role)) || null;
       return top ? {
+        dataset: top.row.dataset,
         actor: top.row.actor_label,
+        threshold: Number(top.row.selected_threshold),
         edge: Number(top.metric.excess_vs_baseline_pp),
+        status: model.evidenceStatus(top.row, top.metric),
         grade: model.evidenceGrade(model.evidenceStatus(top.row, top.metric)).grade
       } : null;
     });
@@ -393,22 +407,27 @@ test('Market keeps one governed edge headline and does not mount a second data/b
     await expect(headlineEdge).toBeVisible();
     await expect(page.locator('.decision-data-edge')).toHaveCount(0);
     if (expected) {
+      await expect(headlineEdge).toContainText(expected.dataset.toUpperCase());
       await expect(headlineEdge).toContainText(expected.actor);
+      await expect(headlineEdge).toContainText(`P${expected.threshold}`);
       await expect(headlineEdge).toContainText(expected.grade);
       const normalized = (await headlineEdge.innerText()).replaceAll('−', '-').replaceAll(',', '.');
       const scannerNormalized = scannerText.replaceAll('−', '-').replaceAll(',', '.');
       const edge = Math.abs(expected.edge).toFixed(2);
       expect(normalized).toContain(edge);
       expect(scannerNormalized).toContain(edge);
+      fingerprints.push(expected);
     } else {
       await expect(headlineEdge).toContainText('NO ACTIVE DIRECTIONAL COT EDGE');
       expect(scannerText).toContain('No edge');
+      fingerprints.push(null);
     }
 
     await expect(page.locator('#wcForecastPanel')).toHaveCount(0);
     await expect(page.locator('#wcDecisionLayer')).toHaveCount(0);
     await expect(page.getByText('Backtest & forward expectancy', { exact: true })).toHaveCount(0);
   }
+  expect(fingerprints[1]).toEqual(fingerprints[0]);
 });
 
 test('holdings chart can plot historical weekly net changes with short date ranges', async ({ page }) => {

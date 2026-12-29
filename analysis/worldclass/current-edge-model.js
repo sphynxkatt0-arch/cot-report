@@ -12,15 +12,17 @@
   const FORWARD=["1w","2w","4w","13w","26w"];
   const WATCH_CLASSES=new Set(["GLOBAL_FDR","FAMILY_FDR","NONOVERLAP_CONFIRMED","HOLDOUT_DIRECTION_CONFIRMED"]);
   const VALIDATED_CLASSES=new Set(["GLOBAL_FDR","FAMILY_FDR","NONOVERLAP_CONFIRMED","HOLDOUT_DIRECTION_CONFIRMED"]);
-  const state={current:null,active:null,live:null,registry:null,sentiment:null,market:"sp500",horizon:"1w"};
+  const state={current:null,active:null,live:null,registry:null,sentiment:null,release:null,market:"sp500",horizon:"1w"};
 
   const finite=v=>{if(v===null||v===undefined||v==="")return null;const n=Number(v);return Number.isFinite(n)?n:null};
   const sign=v=>{const n=finite(v);return n===null||Math.abs(n)<.05?0:n>0?1:-1};
 
   async function fetchJson(path,optional=false){
     try{
-      const version=window.__COT_RUNTIME_VERSION__||Date.now();
-      const r=await fetch(`${path}?v=${encodeURIComponent(version)}-${Date.now()}`,{cache:"no-store"});
+      const version=window.__COT_RUNTIME_VERSION__||"1";
+      const isReleaseProbe=/release-status\.json$/.test(path);
+      const url=isReleaseProbe?`${path}?v=${Date.now()}`:`${path}?v=${encodeURIComponent(version)}`;
+      const r=await fetch(url,isReleaseProbe?{cache:"no-store"}:undefined);
       if(!r.ok)throw new Error(`${path} HTTP ${r.status}`);
       return await r.json();
     }catch(error){
@@ -89,7 +91,7 @@
   }
   function corePrediction(market=state.market){return matchingLivePredictions(market).at(-1)||null}
   function actorLivePredictions(market=state.market){return(state.live?.edge_evidence?.current_predictions||[]).filter(r=>r?.market===market)}
-  function reportDates(market=state.market){const rows=currentRows(market),report=[...new Set(rows.map(r=>r.report_date_tuesday).filter(Boolean))].sort().at(-1)||null,release=[...new Set(rows.map(r=>r.release_date_friday).filter(Boolean))].sort().at(-1)||null;return{report,release}}
+  function reportDates(market=state.market){const rows=currentRows(market),report=[...new Set(rows.map(r=>r.report_date_tuesday).filter(Boolean))].sort().at(-1)||null,release=[...new Set(rows.map(r=>r.release_date_friday).filter(Boolean))].sort().at(-1)||null,status=state.release?.market_states?.[market]||{},expected=status.expected_cot_report_date||null;return{report,release,expected,delayed:Boolean(report&&expected&&expected>report)}}
 
   const ACTOR_ROLES={tff:{asset_mgr:"PRIMARY_DIRECTIONAL",dealer:"INTERMEDIARY_CONTEXT",lev_money:"PRIMARY_DIRECTIONAL",non_reportable:"SECONDARY_DIRECTIONAL",other_reportable:"SECONDARY_DIRECTIONAL"},legacy:{commercial:"OPPOSITE_SIDE_CONTEXT",noncommercial:"PRIMARY_DIRECTIONAL",nonreportable:"SECONDARY_DIRECTIONAL",total_reportable:"AGGREGATE_CONTEXT"}};
   const percentileRank=(values,current)=>{const clean=values.map(finite).filter(v=>v!==null).sort((a,b)=>a-b);if(!clean.length||current===null)return null;let left=0,equal=0;for(const value of clean){if(value<current)left++;else if(value===current)equal++}return(left+Math.max(equal,1)/2)/clean.length*100};
@@ -165,14 +167,22 @@
     ]};
   }
   function factorSentiment(){
-    const stats=window.__COT_WORLDCLASS_BASE__?.FACTOR_DATA?.stats?.[state.market]||{},row=stats.cnn_fear_greed||Object.values(stats).find(item=>String(item?.key||"")==="cnn_fear_greed"||/fear.*greed/i.test(String(item?.label||"")))||null,index=finite(row?.latest_value);
-    if(index===null)return null;
+    const factors=window.__COT_WORLDCLASS_BASE__?.FACTOR_DATA||{},stats=factors.stats?.[state.market]||{},row=stats.cnn_fear_greed||Object.values(stats).find(item=>String(item?.key||"")==="cnn_fear_greed"||/fear.*greed/i.test(String(item?.label||"")))||null;
+    // Per-market stats carry return buckets only; the latest reading lives in the factor's own history.
+    const history=(factors.definitions?.cnn_fear_greed?.records||[]).filter(item=>finite(item?.value)!==null),last=history.at(-1);
+    const index=finite(row?.latest_value)??finite(last?.value),date=row?.latest_date||last?.date||null;
+    // A reading older than ten days is history, not the current mood.
+    if(index===null||(date&&(Date.now()-Date.parse(`${date}T00:00:00Z`))/86400000>10))return null;
+    const rank=finite(row?.percentile)??(history.length?100*history.filter(item=>item.value<=index).length/history.length:null);
     const label=index>=75?"EXTREME GREED":index>=55?"GREED":index<=25?"EXTREME FEAR":index<=45?"FEAR":"NEUTRAL";
-    return{available:true,tone:index>=60?"positive":index<=40?"negative":"neutral",label,index,detail:`CNN Fear & Greed · percentile ${finite(row?.percentile)===null?"n/a":`P${Math.round(finite(row.percentile))}`}`,sources:1,date:row?.latest_date||null,source:"CNN Fear & Greed"};
+    return{available:true,tone:index>=60?"positive":index<=40?"negative":"neutral",label,index,detail:`CNN Fear & Greed · percentile ${rank===null?"n/a":`P${Math.round(rank)}`}`,sources:1,date,source:"CNN Fear & Greed"};
   }
   function sentimentSnapshot(){
     const latest=state.sentiment?.latest||null,composite=latest?.composite||null,index=finite(composite?.sentiment_index);
-    if(latest&&index!==null){const tone=index>=60?"positive":index<=40?"negative":"neutral",crowding=index>=75?"CROWDED BULLISH":index<=25?"CROWDED BEARISH":String(composite.regime||composite.state||"BALANCED").toUpperCase();return{available:true,tone,label:crowding,index,detail:`Authenticated composite · ${composite.available_sources??0}/${composite.required_sources??4} sources · bullish ${finite(composite.bullish_pct)?.toFixed(0)??"n/a"}% · bearish ${finite(composite.bearish_pct)?.toFixed(0)??"n/a"}%`,sources:composite.available_sources??0,date:latest.observation_date,source:"authenticated composite"}}
+    // A daily composite older than four days is history, not the current mood.
+    const ageDays=latest?(Date.now()-Date.parse(`${latest.observation_date}T00:00:00Z`))/86400000:Infinity;
+    if(latest&&index!==null&&ageDays<=4){const tone=index>=60?"positive":index<=40?"negative":"neutral",crowding=index>=75?"CROWDED BULLISH":index<=25?"CROWDED BEARISH":String(composite.regime||composite.state||"BALANCED").toUpperCase();return{available:true,tone,label:crowding,index,detail:`Authenticated composite · ${composite.available_sources??0}/${composite.required_sources??4} sources · bullish ${finite(composite.bullish_pct)?.toFixed(0)??"n/a"}% · bearish ${finite(composite.bearish_pct)?.toFixed(0)??"n/a"}%`,sources:composite.available_sources??0,date:latest.observation_date,source:"authenticated composite"}}
+    if(latest&&index!==null&&!factorSentiment())return{available:false,tone:"neutral",label:"STALE",index:null,detail:`Last composite ${latest.observation_date}; excluded from alignment until refreshed.`,sources:0,date:latest.observation_date,source:"stale composite"};
     return factorSentiment()||{available:false,tone:"neutral",label:"UNAVAILABLE",index:null,detail:"No authenticated sentiment or governed Fear & Greed observation; no neutral value is fabricated.",sources:0,source:"none"};
   }
   function layerAlignment(market=state.market){
@@ -196,6 +206,21 @@
     }
     return Boolean(window.__COT_WORLDCLASS_BASE__?.COT_DATA&&window.__COT_LIVE_API__?.markets);
   }
+  const cachedSources={candidates:null,active:null,current:null,live:null,registry:null};
+  function reapplyTaxonomy(){
+    const tax=window.__COT_REPORT_TAXONOMY__;
+    if(!tax?.rawPayloads||!tax?.transforms)return false;
+    const rawCurrent=tax.rawPayloads.get("current")||cachedSources.current;
+    const rawActive=tax.rawPayloads.get("active")||cachedSources.active;
+    const rawRegistry=tax.rawPayloads.get("registry")||cachedSources.registry;
+    const rawLive=tax.rawPayloads.get("live")||cachedSources.live;
+    if(!rawCurrent||!rawActive||!rawRegistry)return false;
+    state.current=overlayRuntimeCurrent(tax.transforms.current(rawCurrent));
+    state.active=rebuildActive(cachedSources.candidates,tax.transforms.active(rawActive));
+    state.registry=tax.transforms.registry(rawRegistry);
+    state.live=rawLive?tax.transforms.live(rawLive):state.live;
+    return true;
+  }
   async function load(){
     // bootstrap.js is injected asynchronously after the release-status probe,
     // while this model is a defer script. On a fast page load the model can
@@ -204,11 +229,12 @@
     // leaves the decision header/current actor table on the previous report.
     // Wait explicitly for the runtime COT authority instead.
     const runtimeReady=waitForRuntimeCot();
-    const[current,active,live,registry,sentiment,candidates]=await Promise.all([
-      fetchJson("worldclass/cot-current-state.json"),fetchJson("worldclass/cot-active-edges.json"),fetchJson("worldclass/live-track-record.json",true),fetchJson("worldclass/cot-edge-registry.json"),fetchJson("worldclass/market-sentiment.json",true),fetchJson("worldclass/cot-threshold-candidates.json",true)
+    const[current,active,live,registry,sentiment,candidates,release]=await Promise.all([
+      fetchJson("worldclass/cot-current-state.json"),fetchJson("worldclass/cot-active-edges.json"),fetchJson("worldclass/live-track-record.json",true),fetchJson("worldclass/cot-edge-registry.json"),fetchJson("worldclass/market-sentiment.json",true),fetchJson("worldclass/cot-threshold-candidates.json",true),fetchJson("worldclass/release-status.json",true)
     ]);
     await runtimeReady;
-    state.current=overlayRuntimeCurrent(current);state.active=rebuildActive(candidates,active);state.live=live||{};state.registry=registry;state.sentiment=sentiment||{};state.market=selectedMarket();return state;
+    cachedSources.current=current;cachedSources.active=active;cachedSources.live=live||{};cachedSources.registry=registry;cachedSources.candidates=candidates;
+    state.current=overlayRuntimeCurrent(current);state.active=rebuildActive(candidates,active);state.live=live||{};state.registry=registry;state.sentiment=sentiment||{};state.release=release||{};state.market=selectedMarket();return state;
   }
 
   function rebuildActive(candidates,fallback){
@@ -252,5 +278,5 @@
     return{model,expected,probability,confidence:model.confidence||model?.historical_horizons?.[horizon]?.confidence||"n/a"};
   }
 
-  window.__COT_CURRENT_EDGE_MODEL__={MARKETS,MARKET_ORDER,ROLE_ORDER,ROLE_LABEL,EVIDENCE_ORDER,EVIDENCE_LABEL,VALIDATED_CLASSES,FORWARD,state,finite,currentRows,allActorStates,actorState,selectionFor,profileFor,effectiveRow,activeRows,metricFor,evidenceStatus,evidenceGrade,edgeGrade,liveForecast,sampleLabel,rankedEdges,edgeDirection,edgeExplanation,modelTone,corePrediction,actorLivePredictions,reportDates,directionalRead,summary,bestForwardMetric,marketOpportunities,thresholdWatchlist,macroSnapshot,factorSentiment,sentimentSnapshot,layerAlignment,selectedMarket,rebuildActive,load};
+  window.__COT_CURRENT_EDGE_MODEL__={MARKETS,MARKET_ORDER,ROLE_ORDER,ROLE_LABEL,EVIDENCE_ORDER,EVIDENCE_LABEL,VALIDATED_CLASSES,FORWARD,state,finite,currentRows,allActorStates,actorState,selectionFor,profileFor,effectiveRow,activeRows,metricFor,evidenceStatus,evidenceGrade,edgeGrade,liveForecast,sampleLabel,rankedEdges,edgeDirection,edgeExplanation,modelTone,corePrediction,actorLivePredictions,reportDates,directionalRead,summary,bestForwardMetric,marketOpportunities,thresholdWatchlist,macroSnapshot,factorSentiment,sentimentSnapshot,layerAlignment,selectedMarket,rebuildActive,reapplyTaxonomy,load};
 })();

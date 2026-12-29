@@ -11,6 +11,7 @@ html,body{max-width:100%;overflow-x:hidden;overflow-x:clip}
 .decision-header-meta b{color:var(--text,#f3f7fb);font-weight:750}
 .decision-header-meta .ledger{padding:3px 6px;border-radius:5px;border:1px solid var(--border,rgba(148,163,184,.18));font-size:9px;font-weight:850;letter-spacing:.04em}
 .decision-header-meta .ledger.pass{color:var(--green,#31d27c);border-color:color-mix(in srgb,var(--green,#31d27c) 32%,transparent)}
+.decision-header-meta .release-delayed{padding:3px 6px;border-radius:5px;border:1px solid color-mix(in srgb,var(--amber,#f4b64e) 40%,transparent);color:var(--amber,#f4b64e);font-size:9px;font-weight:750}
 
 .instrument-bar{position:sticky;top:0;z-index:40;margin-top:8px!important;background:color-mix(in srgb,var(--bg,#07111f) 92%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--border,rgba(148,163,184,.15))}
 .instrument-tabs{gap:2px!important}

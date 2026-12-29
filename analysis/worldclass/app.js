@@ -178,12 +178,13 @@
     }
     configureModelSpec();
 
+    const rv = encodeURIComponent(window.__COT_RUNTIME_VERSION__ || "1");
     for (const [key, path] of [
       ["REGIME_BACKTEST", "worldclass/regime_backtest.json"],
       ["COT_CURRENT_STATE", "worldclass/cot-current-state.json"]
     ]) {
       try {
-        const governedResponse = await fetch(`${path}?v=${Date.now()}`, { cache: "no-store" });
+        const governedResponse = await fetch(`${path}?v=${rv}`);
         if (!governedResponse.ok) throw new Error(`${path} returned HTTP ${governedResponse.status}`);
         db[key] = await governedResponse.json();
       } catch (error) {
@@ -193,7 +194,7 @@
     }
 
     try {
-      const metalResponse = await fetch(`worldclass/metals.json?v=${Date.now()}`, { cache: "no-store" });
+      const metalResponse = await fetch(`worldclass/metals.json?v=${rv}`);
       if (metalResponse.ok) {
         db.metals = await metalResponse.json();
         db.COT_DATA.disaggregated = db.metals.markets || {};
@@ -307,14 +308,6 @@
     return current?.actor_states?.[`${dataset}:${market}:${category}`] || current?.all_taxonomy_actor_states?.[`${dataset}:${market}:${category}`] || null;
   }
 
-  function governedRegimeCurrent(dataset = state.dataset, market = state.market) {
-    return db.REGIME_BACKTEST?.markets?.[market]?.datasets?.[dataset]?.current || null;
-  }
-
-  function governedActorState(category, dataset = state.dataset, market = state.market) {
-    return db.COT_CURRENT_STATE?.actor_states?.[`${dataset}:${market}:${category}`] || null;
-  }
-
   function signed(value, digits = 0, suffix = "") {
     const number = finite(value);
     if (number === null) return "n/a";
@@ -333,7 +326,7 @@
 
   function pct(value, digits = 2) {
     const n = finite(value);
-    return n === null ? "n/a" : `${n.toFixed(digits)}%`;
+    return n === null ? "n/a" : `${n < 0 ? "−" : ""}${Math.abs(n).toFixed(digits)}%`;
   }
 
   function ordinal(value) {
@@ -408,17 +401,18 @@
     const s = finite(shortDelta);
     const n = finite(netDelta);
     if (l === null || s === null || n === null) return { text: "n/a", tone: "" };
-    if (Math.abs(n) < 1e-9) return { text: "Net unchanged", tone: "" };
-    if (n > 0) {
-      if (l > 0 && s < 0) return { text: "Long add + short cover", tone: "positive" };
-      if (l > 0 && s >= 0) return { text: "Long accumulation", tone: "positive" };
-      if (s < 0 && l <= 0) return { text: "Short covering", tone: "positive" };
-      return { text: "Net bullish rotation", tone: "positive" };
-    }
-    if (l < 0 && s > 0) return { text: "Long liquidate + shorts add", tone: "negative" };
-    if (s > 0 && l <= 0) return { text: "Short accumulation", tone: "negative" };
-    if (l < 0 && s >= 0) return { text: "Long liquidation", tone: "negative" };
-    return { text: "Net bearish rotation", tone: "negative" };
+    // Same long/short-leg vocabulary as the decision shell; tone follows the net change.
+    const tone = n > 0 ? "positive" : n < 0 ? "negative" : "";
+    const text = l > 0 && s < 0 ? "Long add + short cover"
+      : l > 0 && s > 0 ? "Long add + shorts add"
+        : l < 0 && s < 0 ? "Long liquidation + short cover"
+          : l < 0 && s > 0 ? "Long liquidation + shorts add"
+            : l > 0 ? "Long add"
+              : l < 0 ? "Long liquidation"
+                : s > 0 ? "Shorts add"
+                  : s < 0 ? "Short cover"
+                    : "No gross change";
+    return { text, tone };
   }
 
   function daysBetween(left, right = new Date()) {
@@ -542,8 +536,13 @@
 
   function setDataset(dataset) {
     if (!availableDatasets(state.market).includes(dataset)) return;
-    const governed = window.__COT_REPORT_TAXONOMY__?.datasetForMarket?.(state.market);
+    const tax = window.__COT_REPORT_TAXONOMY__;
+    const governed = tax?.datasetForMarket?.(state.market);
     if (FINANCIAL_MARKETS.has(state.market) && governed && dataset !== governed) {
+      if (tax?.setFinancialDataset) {
+        tax.setFinancialDataset(dataset);
+        return;
+      }
       const url = new URL(window.location.href);
       url.searchParams.set("report", dataset);
       url.searchParams.delete("dataset");
@@ -554,6 +553,19 @@
     state.activeCategories = new Set(categoryKeys());
     renderAll();
   }
+
+  window.addEventListener("cot:taxonomy-change", () => {
+    const tax = window.__COT_REPORT_TAXONOMY__;
+    if (tax?.rawPayloads && tax?.transforms) {
+      const rawRegime = tax.rawPayloads.get("regime");
+      if (rawRegime) db.REGIME_BACKTEST = tax.transforms.regime(rawRegime);
+      const rawCurrent = tax.rawPayloads.get("current");
+      if (rawCurrent) db.COT_CURRENT_STATE = tax.transforms.current(rawCurrent);
+    }
+    state.dataset = chooseDatasetForMarket(state.market, requestedDatasetForMarket(state.market) || state.dataset);
+    state.activeCategories = new Set(categoryKeys());
+    renderAll();
+  });
 
   function renderInstrumentTabs() {
     const host = $("#instrumentTabs");
@@ -759,10 +771,12 @@
     return {
       paper: "rgba(0,0,0,0)",
       plot: "rgba(0,0,0,0)",
-      grid: light ? "rgba(91,108,130,.13)" : "rgba(128,154,185,.10)",
-      text: light ? "#0f1b2d" : "#f3f7fb",
-      muted: light ? "#657991" : "#91a2b8",
-      zero: light ? "#a7b2c2" : "#40526a"
+      grid: light ? "rgba(0,0,0,.07)" : "rgba(255,255,255,.07)",
+      text: light ? "#181818" : "#f2f2f2",
+      muted: light ? "#666666" : "#a1a1a1",
+      zero: light ? "#d4d4d4" : "#3a3a3a",
+      hoverBg: light ? "#ffffff" : "#272727",
+      hoverBorder: light ? "#d4d4d4" : "#474747"
     };
   }
 
@@ -797,6 +811,14 @@
     return (startDate ? rows.filter(row => row.date >= startDate) : rows)
       .map(row => ({ date: row.date, raw: finite(row.price), value: finite(row.price) }))
       .filter(row => row.value !== null);
+  }
+
+  // Plotly autosizes only on the first plot. If that plot happened while the workspace
+  // measured 0px (hidden during route setup), it falls back to a fixed 700px width and
+  // Plotly.react keeps it. Resize to the container once it is measurable.
+  function fitChart(el) {
+    if (!el?.data || !el._fullLayout || !window.Plotly?.Plots || el.clientWidth <= 0) return;
+    if (Math.abs(el._fullLayout.width - el.clientWidth) > 1) Plotly.Plots.resize(el);
   }
 
   function renderMainChart() {
@@ -889,9 +911,9 @@
       paper_bgcolor: t.paper,
       plot_bgcolor: t.plot,
       margin: compactPlot ? { l: 44, r: 42, t: 38, b: 46 } : { l: 64, r: 82, t: 24, b: 54 },
-      font: { family: "Inter, ui-sans-serif, sans-serif", color: t.text, size: 11 },
+      font: { family: "Geist, ui-sans-serif, -apple-system, sans-serif", color: t.text, size: 11 },
       hovermode: compactPlot ? "closest" : "x unified",
-      hoverlabel: { bgcolor: state.theme === "light" ? "#fff" : "#101d30", bordercolor: t.zero, font: { color: t.text } },
+      hoverlabel: { bgcolor: t.hoverBg, bordercolor: t.hoverBorder, font: { family: "Geist Mono, Geist, ui-monospace, monospace", color: t.text, size: 11 } },
       legend: { orientation: "h", x: 0, y: 1.06, xanchor: "left", yanchor: "bottom", font: { size: compactPlot ? 9 : 10, color: t.muted } },
       xaxis: {
         type: "date",
@@ -933,7 +955,7 @@
       displaylogo: false,
       scrollZoom: true,
       modeBarButtonsToRemove: ["lasso2d", "select2d"]
-    });
+    }).then(el => setTimeout(() => fitChart(el), 0));
   }
 
   function renderWeeklyChanges() {
@@ -1038,7 +1060,7 @@
     const definitions = [
       { label: "Unified liquidity", keys: ["liquidity_score", "macro_score", "unified_score", "score"], format: v => v === null ? "n/a" : `${v.toFixed(0)}/100`, sub: "Composite macro regime" },
       { label: "Net liquidity 4W", keys: ["net_liquidity_4w_change"], format: v => signed(v, 1, " bn"), sub: "Fed assets − TGA − RRP impulse" },
-      { label: "Bank reserves", keys: ["bank_reserves", "reserves"], format: v => v === null ? "n/a" : number(v, 0), sub: "Banking-system liquidity" },
+      { label: "Bank reserves", keys: ["bank_reserves", "reserves"], format: v => v === null ? "n/a" : `${number(v, 0)} bn`, sub: "Reserve balances at the Fed (WRESBAL)" },
       { label: "SOFR − IORB", keys: ["sofr_iorb_spread"], format: v => signed(v, 3, " pp"), sub: "Secured funding pressure" },
       { label: "10Y real yield", keys: ["real_yield_10y"], format: v => v === null ? "n/a" : `${v.toFixed(2)}%`, sub: "Growth discount-rate pressure" },
       { label: "High-yield OAS", keys: ["hy_oas"], format: v => v === null ? "n/a" : `${v.toFixed(2)}%`, sub: "Credit risk stress" }
@@ -1075,15 +1097,16 @@
       paper_bgcolor: t.paper,
       plot_bgcolor: t.plot,
       margin: { l: 48, r: 24, t: 18, b: 42 },
-      font: { family: "Inter, ui-sans-serif, sans-serif", color: t.text, size: 10 },
+      font: { family: "Geist, ui-sans-serif, -apple-system, sans-serif", color: t.text, size: 11 },
       showlegend: false,
       hovermode: "x",
+      hoverlabel: { bgcolor: t.hoverBg, bordercolor: t.hoverBorder, font: { family: "Geist Mono, Geist, ui-monospace, monospace", color: t.text, size: 11 } },
       xaxis: { type: "date", gridcolor: t.grid, tickfont: { color: t.muted, size: 9 }, linecolor: t.zero },
       yaxis: { range: [0, 100], dtick: 20, gridcolor: t.grid, zeroline: false, tickfont: { color: t.muted, size: 9 } },
       shapes: [
         { type: "line", xref: "paper", x0: 0, x1: 1, y0: 50, y1: 50, line: { color: t.zero, width: 1, dash: "dot" } }
       ]
-    }, { responsive: true, displayModeBar: false });
+    }, { responsive: true, displayModeBar: false }).then(el => setTimeout(() => fitChart(el), 0));
   }
 
   function renderMacroDrivers() {
@@ -1190,14 +1213,22 @@
       renderMacroChart();
     });
 
-    window.addEventListener("resize", () => {
-      if (window.Plotly?.Plots) {
-        for (const id of ["mainChart", "macroChart"]) {
-          const el = document.getElementById(id);
-          if (el?.data) Plotly.Plots.resize(el);
-        }
-      }
-    });
+    // Re-measure the plots whenever their containers change size (workspace shown,
+    // sidebar layout change, window resize).
+    const chartIds = ["mainChart", "macroChart"];
+    if ("ResizeObserver" in window) {
+      const observer = new ResizeObserver(entries => entries.forEach(entry => fitChart(entry.target)));
+      chartIds.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) observer.observe(el);
+      });
+    } else {
+      window.addEventListener("resize", () => chartIds.forEach(id => fitChart(document.getElementById(id))));
+    }
+    // #dataWorkspace stays display:none until the decision shell sets the route on <html>,
+    // which usually happens after the first plot.
+    new MutationObserver(() => setTimeout(() => chartIds.forEach(id => fitChart(document.getElementById(id))), 0))
+      .observe(document.documentElement, { attributes: true, attributeFilter: ["data-cot-decision-view"] });
   }
 
   async function init() {

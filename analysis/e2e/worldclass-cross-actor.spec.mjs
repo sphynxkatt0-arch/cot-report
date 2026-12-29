@@ -39,18 +39,18 @@ test('keeps instrument-specific bottom-decile evidence separate from cross-marke
   expect(baseResearch?.nq?.extremes).toBeTruthy();
 
   const panel = page.locator('#wcCrossActorPanel');
+  // Bucket returns are recomputed with each weekly refresh, so assert their shape, not one week's values.
+  const bucketReturns = /13W [+−-]?\d+\.\d{2}% · 26W [+−-]?\d+\.\d{2}% · 52W [+−-]?\d+\.\d{2}%/;
   await expect(panel).toContainText('S&P · Non-reportable bottom 10%');
-  await expect(panel).toContainText('13W +5.82% · 26W +10.98% · 52W +26.46%');
   await expect(panel).toContainText('NQ · Non-reportable bottom 10%');
-  await expect(panel).toContainText('13W +2.25% · 26W +6.22% · 52W +21.03%');
   await expect(panel).toContainText('NQ · Other Reportable bottom 10%');
-  await expect(panel).toContainText('13W +8.43% · 26W +16.45% · 52W +31.89%');
 
   // Current readings are not bottom-decile triggers. The exact percentile is
   // live data, so assert the semantic state rather than freezing an old week.
   const resetCards = panel.locator('.wc-cross-research-card');
   await expect(resetCards).toHaveCount(3);
   for (let i = 0; i < 3; i += 1) {
+    await expect(resetCards.nth(i)).toContainText(bucketReturns);
     await expect(resetCards.nth(i)).toContainText(/Not active · current percentile \d+(?:\.\d+)?/);
   }
 });

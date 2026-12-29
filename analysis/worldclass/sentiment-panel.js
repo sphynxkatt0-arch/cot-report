@@ -41,11 +41,21 @@
       </div>`;
   }
 
+  // Sentiment is a daily series; a snapshot older than a few days must not read as LIVE.
+  const STALE_AFTER_DAYS = 4;
+  function ageDays(date) {
+    const observed = Date.parse(`${date}T00:00:00Z`);
+    return Number.isFinite(observed) ? Math.floor((Date.now() - observed) / 86400000) : null;
+  }
+
   function render(payload) {
     const root = ensureRoot();
     if (!root) return;
     const latest = payload?.latest;
     if (!latest) return renderAwaitingCollection(root, payload);
+    const age = ageDays(latest.observation_date);
+    const stale = age !== null && age > STALE_AFTER_DAYS;
+    const sourceStatus = status => stale && status === "LIVE" ? "STALE" : status || "UNAVAILABLE";
     const composite = latest.composite || {};
     const sources = latest.sources || {};
     const driverRows = [];
@@ -60,7 +70,7 @@
     root.innerHTML = `
       <div class="sentiment-topline">
         <div><span class="panel-kicker">DAILY MARKET SENTIMENT</span><h3>Media, social & prediction-market mood</h3><p class="panel-meta">Separate observational layer; it does not rewrite the COT model.</p></div>
-        <div class="sentiment-date"><strong>${esc(latest.observation_date)}</strong><span>${esc(composite.state || "UNAVAILABLE")} · ${composite.available_sources ?? 0}/${composite.required_sources ?? 4} sources</span></div>
+        <div class="sentiment-date${stale ? " stale" : ""}"><strong>${esc(latest.observation_date)}</strong><span>${stale ? `STALE · ${age} days old` : esc(composite.state || "UNAVAILABLE")} · ${composite.available_sources ?? 0}/${composite.required_sources ?? 4} sources</span></div>
       </div>
       <div class="sentiment-summary-grid">
         <div class="sentiment-index ${tone(composite.sentiment_index)}"><strong>${fmt(composite.sentiment_index, 0)}</strong><span>${esc(composite.regime || "UNAVAILABLE")}</span><small>0 bearish · 50 neutral · 100 bullish</small></div>
@@ -72,8 +82,8 @@
       <div class="sentiment-source-grid">
         ${order.map(key => {
           const source = sources[key] || { status: "UNAVAILABLE" };
-          return `<article class="sentiment-source ${source.status === "LIVE" ? tone(source.sentiment_index) : "unavailable"}">
-            <div><strong>${esc(labels[key])}</strong><span>${esc(source.status || "UNAVAILABLE")}</span></div>
+          return `<article class="sentiment-source ${source.status === "LIVE" && !stale ? tone(source.sentiment_index) : "unavailable"}">
+            <div><strong>${esc(labels[key])}</strong><span>${esc(sourceStatus(source.status))}</span></div>
             <b>${fmt(source.sentiment_index, 0)}</b>
             <small>sent ${fmt(source.sentiment_score, 2)} · bull ${pct(source.bullish_pct)} · bear ${pct(source.bearish_pct)} · buzz ${fmt(source.buzz_score, 0)}</small>
           </article>`;

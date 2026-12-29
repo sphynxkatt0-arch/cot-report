@@ -114,7 +114,7 @@
   function formatNumber(value, digits = 1, suffix = "") {
     const number = finite(value);
     if (number === null) return "n/a";
-    return `${number.toLocaleString(undefined, { minimumFractionDigits: digits, maximumFractionDigits: digits })}${suffix}`;
+    return `${number.toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits })}${suffix}`;
   }
 
   async function loadFunding() {

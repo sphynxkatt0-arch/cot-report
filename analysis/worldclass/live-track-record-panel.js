@@ -158,9 +158,9 @@
   async function load() {
     const root = ensureRoot();
     if (!root) return;
-    root.innerHTML = `<div class="live-track-empty"><span>Loading prospective live evidence…</span></div>`;
     try {
-      const response = await fetch(`worldclass/live-track-record.json?v=${Date.now()}`, { cache: "no-store" });
+      const version = encodeURIComponent(window.__COT_RUNTIME_VERSION__ || "1");
+      const response = await fetch(`worldclass/live-track-record.json?v=${version}`);
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       render(await response.json());
     } catch (error) {
@@ -168,6 +168,12 @@
       root.innerHTML = `<div class="live-track-empty"><strong>Live track record unavailable.</strong><span>COT, macro and historical research remain available and are not substituted with fabricated live evidence.</span></div>`;
     }
   }
+
+  window.addEventListener("cot:taxonomy-change", () => {
+    const tax = window.__COT_REPORT_TAXONOMY__;
+    const raw = tax?.rawPayloads?.get("live");
+    if (raw && tax?.transforms?.live) render(tax.transforms.live(raw));
+  });
 
   load();
 })();

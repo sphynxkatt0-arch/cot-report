@@ -84,6 +84,11 @@ def expected_cot_report(now: datetime) -> date:
     return friday - timedelta(days=3)
 
 
+def is_current_report(latest: date | None, expected: date) -> bool:
+    """Holiday weeks can move the CFTC as-of date to Monday; the same report week is current."""
+    return latest is not None and latest >= expected - timedelta(days=expected.weekday())
+
+
 def combined_cot(base: dict[str, Any], metals: dict[str, Any]) -> dict[str, Any]:
     cot = json.loads(json.dumps(base.get("COT_DATA") or {}))
     if metals:
@@ -379,9 +384,9 @@ def main() -> None:
     expected = expected_cot_report(now)
     market_states = {
         market: {
-            "state": "DELAYED" if latest is None or latest < expected else "LIVE",
+            "state": "LIVE" if is_current_report(latest, expected) else "DELAYED",
             "latest_cot_report_date": latest.isoformat() if latest else None,
-            "expected_cot_report_date": expected.isoformat(),
+            "expected_cot_report_date": latest.isoformat() if is_current_report(latest, expected) else expected.isoformat(),
         }
         for market, latest in latest_by_market.items()
     }
@@ -389,12 +394,13 @@ def main() -> None:
     delayed = bool(delayed_markets)
     latest_values = [value for value in latest_by_market.values() if value is not None]
     latest = max(latest_values) if latest_values else None
+    current_report = latest if not delayed and latest else expected
     status = {
         "schema_version": 2,
         "state": "DELAYED" if delayed else "LIVE",
         "generated_at_utc": now.isoformat(timespec="seconds").replace("+00:00", "Z"),
         "latest_cot_report_date": latest.isoformat() if latest else None,
-        "expected_cot_report_date": expected.isoformat(),
+        "expected_cot_report_date": current_report.isoformat(),
         "model": {
             "model_version": MODEL_VERSION,
             "model_spec_hash": MODEL_SPEC_HASH,
@@ -411,7 +417,7 @@ def main() -> None:
         "delayed_markets": delayed_markets,
         "message": (
             f"Expected CFTC report for {expected.isoformat()} is missing for: {', '.join(delayed_markets)}; serving each market's last valid observation."
-            if delayed else f"Validated current CFTC report {expected.isoformat()} across all required markets."
+            if delayed else f"Validated current CFTC report {current_report.isoformat()} across all required markets."
         ),
         "markets_validated": list(MARKETS),
         "data_contracts": "PASS",

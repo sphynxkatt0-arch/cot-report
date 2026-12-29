@@ -40,7 +40,8 @@ def install_copy_asset():
  if not COPY_JS.exists() or not HTML.exists():return
  text=read_html(HTML);text='\n'.join(line for line in text.splitlines() if 'data-cot-intelligence-asset="v2-copy-js"' not in line)+('\n' if text.endswith('\n') else '');tag=f'<script defer src="worldclass/cot-intelligence-v2-copy.js?v={short_sha(COPY_JS)}" data-cot-intelligence-asset="v2-copy-js"></script>'
  if '</body>' not in text:raise RuntimeError('dashboard HTML missing </body>')
- HTML.write_text(text.replace('</body>',f'  {tag}\n</body>',1),encoding='utf-8')
+ anchor=next((line for line in text.splitlines() if 'data-cot-intelligence-asset="observatory-ux-runtime"' in line),None)
+ HTML.write_text(text.replace(anchor,f'  {tag}\n{anchor}',1) if anchor else text.replace('</body>',f'  {tag}\n</body>',1),encoding='utf-8')
 def main():
  manifest=verify_snapshot();atomic_copy(SNAP/'cot-edge-registry-v2.json',V2_REG);atomic_copy(V2_REG,CANON_REG)
  if CANON_DETAILS.exists():shutil.rmtree(CANON_DETAILS)
@@ -51,7 +52,7 @@ def main():
   run('build_cot_current_state.py');run('build_cot_active_edges_v2.py');run('build_cot_threshold_candidates.py');run('build_cot_cross_market_runtime_v2.py');atomic_copy(WC/'cot-active-edges-v2.json',CANON_ACTIVE);atomic_copy(WC/'cot-cross-market-v2.json',CANON_CROSS);current=load(WC/'cot-current-state.json');active=load(CANON_ACTIVE);registry=load(CANON_REG);cross=load(CANON_CROSS)
   if registry.get('research_generation')!='release-corrected-v2' or active.get('research_generation')!='release-corrected-v2' or cross.get('research_generation')!='release-corrected-v2':raise RuntimeError('canonical runtime mixed research generations')
   if registry.get('automatic_promotion_allowed') is not False or active.get('automatic_promotion_allowed') is not False:raise RuntimeError('automatic promotion unexpectedly enabled')
-  if active.get('schema_version')!=5 or CANON_ACTIVE.stat().st_size>180000:raise RuntimeError('canonical active-edge runtime violates compact schema/budget')
+  if active.get('schema_version')!=6 or CANON_ACTIVE.stat().st_size>200000:raise RuntimeError('canonical active-edge runtime violates compact schema/budget')
   provenance={'schema_version':2,'research_generation':'release-corrected-v2','snapshot_id':manifest.get('snapshot_id'),'snapshot_manifest_sha256':sha(SNAP/'verification-manifest.json'),'gate_a_archive_sha256':manifest.get('gate_a_archive_sha256'),'b1_archive_sha256':manifest.get('b1_archive_sha256'),'b2_directional_sha256':manifest.get('b2_directional_sha256'),'active_compact_certified_sha256':manifest.get('active_compact_sha256'),'current_state_generated_at_utc':current.get('generated_at_utc'),'registry_sha256':sha(CANON_REG),'active_edges_sha256':sha(CANON_ACTIVE),'active_edges_bytes':CANON_ACTIVE.stat().st_size,'cross_market_sha256':sha(CANON_CROSS),'detail_hashes':{p.name:sha(p) for p in sorted(CANON_DETAILS.glob('*.json'))},'historical_research_frozen':True,'automatic_promotion_allowed':False};(WC/'cot-research-provenance.json').write_text(json.dumps(provenance,separators=(',',':'),sort_keys=True)+'\n',encoding='utf-8');install_copy_asset();print(f"Installed certified release-corrected v2 runtime · active={active.get('active_threshold_count')} · bytes={CANON_ACTIVE.stat().st_size} · snapshot={manifest.get('snapshot_id')}")
  finally:
   for path in (inference,actor):

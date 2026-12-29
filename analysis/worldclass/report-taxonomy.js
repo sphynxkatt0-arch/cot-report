@@ -12,7 +12,8 @@
     return value === "legacy" ? "legacy" : "tff";
   }
 
-  const financialDataset = requestedFinancialDataset();
+  let financialDataset = requestedFinancialDataset();
+  const rawPayloads = new Map();
 
   function datasetForMarket(market) {
     const key = String(market || "").toLowerCase();
@@ -150,17 +151,20 @@
       return response;
     }
 
+    let key = null;
     let transform = null;
-    if (/\/worldclass\/cot-current-state\.json$/.test(pathname)) transform = transformCurrent;
-    else if (/\/worldclass\/cot-active-edges\.json$/.test(pathname)) transform = transformActive;
-    else if (/\/worldclass\/cot-edge-registry\.json$/.test(pathname)) transform = transformRegistry;
-    else if (/\/worldclass\/regime_backtest\.json$/.test(pathname)) transform = transformRegime;
-    else if (/\/worldclass\/live-track-record\.json$/.test(pathname)) transform = transformLive;
-    else if (/\/worldclass\/cot-edge-details(?:-v2)?\/[a-z0-9_-]+\.json$/.test(pathname)) transform = transformDetail;
+    if (/\/worldclass\/cot-current-state\.json$/.test(pathname)) { key = "current"; transform = transformCurrent; }
+    else if (/\/worldclass\/cot-active-edges\.json$/.test(pathname)) { key = "active"; transform = transformActive; }
+    else if (/\/worldclass\/cot-edge-registry\.json$/.test(pathname)) { key = "registry"; transform = transformRegistry; }
+    else if (/\/worldclass\/regime_backtest\.json$/.test(pathname)) { key = "regime"; transform = transformRegime; }
+    else if (/\/worldclass\/live-track-record\.json$/.test(pathname)) { key = "live"; transform = transformLive; }
+    else if (/\/worldclass\/cot-edge-details(?:-v2)?\/([a-z0-9_-]+)\.json$/.test(pathname)) { key = `detail:${RegExp.$1}`; transform = transformDetail; }
     if (!transform) return response;
 
     try {
-      return responseWithJson(response, transform(await response.clone().json()));
+      const raw = await response.clone().json();
+      if (key) rawPayloads.set(key, raw);
+      return responseWithJson(response, transform(raw));
     } catch (error) {
       console.warn("Could not apply COT report taxonomy filter", pathname, error);
       return response;
@@ -175,12 +179,21 @@
     return document.querySelector("#instrumentTabs [data-market].active")?.dataset?.market || "sp500";
   }
 
+  function applyFinancialDataset(dataset, { push = true } = {}) {
+    const next = dataset === "legacy" ? "legacy" : "tff";
+    if (next === financialDataset) return;
+    financialDataset = next;
+    const url = new URL(window.location.href);
+    url.searchParams.set("report", financialDataset);
+    url.searchParams.delete("dataset");
+    history[push ? "pushState" : "replaceState"](history.state, "", url);
+    renderSelector();
+    window.dispatchEvent(new CustomEvent("cot:taxonomy-change", { detail: { dataset: financialDataset } }));
+  }
+
   function chooseDataset(dataset) {
     if (!FINANCIAL_MARKETS.has(activeMarket()) || dataset === financialDataset) return;
-    const url = new URL(window.location.href);
-    url.searchParams.set("report", dataset);
-    url.searchParams.delete("dataset");
-    window.location.assign(url.toString());
+    applyFinancialDataset(dataset, { push: true });
   }
 
   function renderSelector() {
@@ -238,11 +251,32 @@
     scheduleSelector();
     const observer = new MutationObserver(scheduleSelector);
     observer.observe(document.querySelector("main") || document.body, { subtree: true, childList: true });
-    window.addEventListener("popstate", scheduleSelector);
+    window.addEventListener("popstate", () => {
+      const next = requestedFinancialDataset();
+      if (next !== financialDataset) applyFinancialDataset(next, { push: false });
+      else scheduleSelector();
+    });
     window.addEventListener("cot:market-change", scheduleSelector);
   }
 
-  window.__COT_REPORT_TAXONOMY__ = { financialDataset, datasetForMarket, inferDataset, inferMarket, matchesSelection };
+  window.__COT_REPORT_TAXONOMY__ = {
+    get financialDataset() { return financialDataset; },
+    set financialDataset(value) { financialDataset = value === "legacy" ? "legacy" : "tff"; },
+    datasetForMarket,
+    inferDataset,
+    inferMarket,
+    matchesSelection,
+    setFinancialDataset: chooseDataset,
+    rawPayloads,
+    transforms: {
+      current: transformCurrent,
+      active: transformActive,
+      registry: transformRegistry,
+      regime: transformRegime,
+      live: transformLive,
+      detail: transformDetail
+    }
+  };
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", bootSelector, { once: true });
   else bootSelector();

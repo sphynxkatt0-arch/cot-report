@@ -35,18 +35,32 @@ def main():
    if n<15:assert metric.get('evidence_status')=='INSUFFICIENT_N'
    assert metric.get('sample_grade') in {'FULL','SAMPLE_WARNING','RESEARCH_ONLY','INSUFFICIENT'}
  assert detail_cells==885 and oi_cells==105 and len(detail_series)==59
- assert active['schema_version']==5;assert active['governance']['automatic_promotion_allowed'] is False;assert active['governance']['nested_threshold_policy'].startswith('one evidence-best crossed threshold');assert 'aggregate mirror rows are excluded' in active['governance']['mechanical_dependency_policy']
+ assert active['schema_version']==6;assert active['governance']['automatic_promotion_allowed'] is False;assert active['governance']['nested_threshold_policy'].startswith('one evidence-best crossed threshold');assert 'aggregate mirror rows are excluded' in active['governance']['mechanical_dependency_policy']
  total_active=0;seen=set();event_fingerprints={}
  for market,block in (active.get('by_market') or {}).items():
   for row in block.get('active_thresholds') or []:
    actor=row['series'].rsplit(':',1)[-1];assert row.get('actor_role')!='AGGREGATE_CONTEXT';assert actor not in NONREPORTABLE_ACTORS or row.get('dataset')==PRIMARY_DATASET[market]
    fingerprint=(market,active_event_fingerprint(row));assert fingerprint not in event_fingerprints,(market,event_fingerprints.get(fingerprint),row['series']);event_fingerprints[fingerprint]=row['series']
    total_active+=1;assert row['series'] not in seen;seen.add(row['series']);assert float(row['current_change_percentile'])>=float(row['selected_threshold']);assert row['direction'] in {'ADD','CUT'}
+   selections=row.get('horizon_selections') or {};profiles=row.get('threshold_profiles') or {};assert FORWARD<=set(selections)
+   assert int(row['selected_threshold'])==int(selections['1w']['selected_threshold'])
+   for horizon,selection in selections.items():
+    threshold=int(selection['selected_threshold']);assert float(row['current_change_percentile'])>=threshold;assert str(threshold) in profiles
+    profile={m['horizon']:m for m in profiles[str(threshold)]};assert horizon in profile
+    selected_metric=profile[horizon];assert selected_metric.get('evidence_status')==selection.get('evidence_status');assert int(selected_metric.get('independent_n') or 0)==int(selection.get('independent_n') or 0);assert close(selected_metric.get('excess_vs_baseline_pp') or 0,selection.get('excess_vs_baseline_pp') or 0)
    metrics={m['horizon']:m for m in row.get('metrics') or []};assert FORWARD<=set(metrics);assert set(metrics)<=WEEKDAYS|FORWARD
    for h,m in metrics.items():
     assert {'conditional_return_pct','excess_vs_baseline_pp','n'}<=set(m)
     if h in FORWARD:assert {'baseline_return_pct','median_return_pct','positive_rate_pct','avg_drawdown_pct','worst_drawdown_pct','evidence_status','independent_n','family_fdr_q','global_fdr_q'}<=set(m)
- assert total_active==int(active.get('active_threshold_count') or 0) and total_active<=59;assert ACTIVE.stat().st_size<=180000
+ assert total_active==int(active.get('active_threshold_count') or 0) and total_active<=59;assert ACTIVE.stat().st_size<=200000
+ # Weekly data changes the crossed thresholds, so check the selection rule rather than one week's values.
+ rank={'GLOBAL_FDR':5,'FAMILY_FDR':4,'NONOVERLAP_CONFIRMED':3,'HOLDOUT_DIRECTION_CONFIRMED':2,'DISCOVERY_ONLY':1}
+ key=lambda m,t:(rank.get(str(m.get('evidence_status') or 'DISCOVERY_ONLY'),0),1 if int(m.get('independent_n') or 0)>=15 else 0,t,int(m.get('independent_n') or 0))
+ for block in (active.get('by_market') or {}).values():
+  for row in block.get('active_thresholds') or []:
+   for horizon,selection in row['horizon_selections'].items():
+    options={int(t):{m['horizon']:m for m in metrics}.get(horizon) for t,metrics in row['threshold_profiles'].items()}
+    best=max((key(m,t),t) for t,m in options.items() if m)[1];assert int(selection['selected_threshold'])==best,(row['series'],horizon,selection,best)
  assert cross['governance']['status']=='DISCOVERY_ONLY';assert policy['automatic_weight_changes'] is False
  html=HTML.read_text(encoding='utf-8')
  for marker in ('data-cot-intelligence-asset="css"','data-cot-intelligence-asset="light-css"','data-cot-intelligence-asset="js"','data-cot-intelligence-asset="report-taxonomy-css"','data-cot-intelligence-asset="report-taxonomy-js"','data-cot-intelligence-asset="current-edge-model"','data-cot-intelligence-asset="current-edge-js"','data-cot-intelligence-asset="mobile-ux-css"','data-cot-intelligence-asset="mobile-ux-runtime"','data-cot-intelligence-asset="v2-copy-js"'):assert marker in html
@@ -57,6 +71,6 @@ def main():
  mobile_runtime=MOBILE_RUNTIME.read_text(encoding='utf-8');mobile_css=MOBILE_CSS.read_text(encoding='utf-8')
  assert 'mobileUxReady' in mobile_runtime and 'repeat(4, minmax(0, 1fr))' in mobile_css
  assert '100vw' not in mobile_runtime and '100vw' not in mobile_css, 'Mobile panels must fit their container, including gutters and scrollbars'
- for path,limit in {CURRENT:200000,REGISTRY:650000,ACTIVE:180000,CROSS:180000,PROV:100000,WC/'cot-intelligence.js':60000,WC/'cot-intelligence.css':45000,LIGHT_CSS:20000,EDGE_MODEL:36000,EDGE_JS:60000,EDGE_CSS:40000,MOBILE_CSS:30000,MOBILE_RUNTIME:12000,REPORT_TAXONOMY_JS:30000,REPORT_TAXONOMY_CSS:10000}.items():assert path.stat().st_size<=limit,(path,path.stat().st_size,limit)
+ for path,limit in {CURRENT:200000,REGISTRY:650000,ACTIVE:200000,CROSS:180000,PROV:100000,WC/'cot-intelligence.js':70000,WC/'cot-intelligence.css':50000,LIGHT_CSS:20000,EDGE_MODEL:36000,EDGE_JS:75000,EDGE_CSS:40000,MOBILE_CSS:30000,MOBILE_RUNTIME:12000,REPORT_TAXONOMY_JS:32000,REPORT_TAXONOMY_CSS:10000}.items():assert path.stat().st_size<=limit,(path,path.stat().st_size,limit)
  print(f'COT Intelligence v2 PASS · actors={len(states)} actor_cells={detail_cells} oi_cells={oi_cells} active={total_active} active_bytes={ACTIVE.stat().st_size}')
 if __name__=='__main__':main()

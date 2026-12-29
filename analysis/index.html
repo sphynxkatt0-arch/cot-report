@@ -9,15 +9,16 @@
   <link rel="stylesheet" href="worldclass/styles.css?v=34cae95ac2c1">
   <link rel="stylesheet" href="worldclass/live-track-record-panel.css?v=20260809-cache-safe-runtime-v1">
   <!-- Runtime JS is loaded below with the current release timestamp as a cache key. -->
-  <link rel="stylesheet" href="worldclass/cot-intelligence.css?v=e3b72fd9e4fa" data-cot-intelligence-asset="css">
-  <link rel="stylesheet" href="worldclass/cot-intelligence-light.css?v=41fe1a53c612" data-cot-intelligence-asset="light-css">
-  <link rel="stylesheet" href="worldclass/current-edge-command.css?v=e2b1edb679e2" data-cot-intelligence-asset="current-edge-css">
-  <link rel="stylesheet" href="worldclass/mobile-ux.css?v=bf4f813189c8" data-cot-intelligence-asset="mobile-ux-css">
-  <link rel="stylesheet" href="worldclass/cot-intelligence-worldclass-ux.css?v=79df89ef29e3" data-cot-intelligence-asset="worldclass-ux-css">
-  <link rel="stylesheet" href="worldclass/report-taxonomy.css?v=c43b19642c9f" data-cot-intelligence-asset="report-taxonomy-css">
-  <link rel="stylesheet" href="worldclass/ux-hardening.css?v=41aaaf43acee" data-cot-intelligence-asset="ux-hardening-css">
-  <link rel="stylesheet" href="worldclass/market-view.css?v=9c33c4b8166c" data-cot-intelligence-asset="market-view-css">
-  <link rel="stylesheet" href="worldclass/arc-theme.css?v=859cd0d54cc6" data-cot-intelligence-asset="arc-theme-css">
+  <link rel="stylesheet" href="worldclass/cot-intelligence.css?v=33a695d65bc9" data-cot-intelligence-asset="css">
+  <link rel="stylesheet" href="worldclass/cot-intelligence-light.css?v=93b975b161a0" data-cot-intelligence-asset="light-css">
+  <link rel="stylesheet" href="worldclass/current-edge-command.css?v=3149b104b3a2" data-cot-intelligence-asset="current-edge-css">
+  <link rel="stylesheet" href="worldclass/mobile-ux.css?v=e82d2d21b0ad" data-cot-intelligence-asset="mobile-ux-css">
+  <link rel="stylesheet" href="worldclass/cot-intelligence-worldclass-ux.css?v=c495cea0a4d5" data-cot-intelligence-asset="worldclass-ux-css">
+  <link rel="stylesheet" href="worldclass/report-taxonomy.css?v=f6242fd51afa" data-cot-intelligence-asset="report-taxonomy-css">
+  <link rel="stylesheet" href="worldclass/ux-hardening.css?v=66c20b87b225" data-cot-intelligence-asset="ux-hardening-css">
+  <link rel="stylesheet" href="worldclass/observatory-ux.css?v=6398cbe15d5c" data-cot-intelligence-asset="observatory-ux-css">
+  <link rel="stylesheet" href="worldclass/market-view.css?v=3041574c28f9" data-cot-intelligence-asset="market-view-css">
+  <link rel="stylesheet" href="worldclass/arc-theme.css?v=51f3ec994a5f" data-cot-intelligence-asset="arc-theme-css">
 </head>
 <body>
   <a class="skip-link" href="#mainContent">Skip to market analysis</a>
@@ -165,6 +166,13 @@
         </div>
       </details>
 
+      <details id="sentimentFold" class="decision-fold market-fold" data-fold>
+        <summary><span>Market sentiment</span><small>Daily crowd and prediction-market mood</small></summary>
+        <div class="decision-fold-body">
+          <section id="marketSentimentPanel" class="panel sentiment-panel" aria-label="Daily market sentiment from Reddit, X, financial news and Polymarket"></section>
+        </div>
+      </details>
+
       <details id="methodologyFold" class="decision-fold market-fold" data-fold>
         <summary><span>Data integrity &amp; methodology</span><small>Score versions · actor roles · release timing</small></summary>
         <div class="decision-fold-body">
@@ -198,8 +206,36 @@
     <footer><div>COT Intelligence · Research dashboard</div><div id="footerFreshness"></div></footer>
   </div>
 
-  <div id="loadingOverlay" class="loading-overlay"><div class="loading-card"><div class="loader"></div><strong>Building market view</strong><span>Loading COT, prices and macro liquidityâ€?/span></div></div>
+  <div id="loadingOverlay" class="loading-overlay"><div class="loading-card"><div class="loader"></div><strong>Building market view</strong><span>Loading COT, prices and macro liquidity.</span></div></div>
 
+  <script>
+    // Release artifacts that several modules request independently during one page load.
+    // They cannot change mid-session, so share one network request per path (cloned per
+    // caller) instead of downloading the same multi-megabyte payloads two to five times.
+    // Installed before the deferred modules run so their first requests are covered too.
+    (() => {
+      "use strict";
+      const networkFetch = window.fetch.bind(window);
+      const sharedArtifact = /(^|\/)worldclass\/(metals|cot-current-state|regime_backtest|live-track-record|cot-edge-registry|cot-active-edges|cot-threshold-candidates|cot-cross-market|market-sentiment|cot-edge-details\/[a-z0-9_-]+)\.json(?:[?#].*)?$/;
+      const shared = new Map();
+      window.fetch = (input, init) => {
+        const url = typeof input === "string" ? input : input?.url;
+        const match = url && url.match(sharedArtifact);
+        if (!match) return networkFetch(input, init);
+        const key = match[0].replace(/^\//, "").replace(/[?#].*$/, "");
+        if (!shared.has(key)) {
+          shared.set(key, networkFetch(input, init).then(response => {
+            if (!response.ok) shared.delete(key);
+            return response;
+          }, error => {
+            shared.delete(key);
+            throw error;
+          }));
+        }
+        return shared.get(key).then(response => response.clone());
+      };
+    })();
+  </script>
   <script>
     (() => {
       "use strict";
@@ -210,7 +246,7 @@
         return script;
       };
       const versioned = (path, version) => `${path}${path.includes("?") ? "&" : "?"}v=${encodeURIComponent(version)}`;
-      const shellAssetRevision = "bootstrap-42f9ac9b79e1";
+      const shellAssetRevision = "bootstrap-d38fbde4d504";
 
       async function startCurrentRelease() {
         let releaseVersion = null;
@@ -243,13 +279,14 @@
       startCurrentRelease();
     })();
   </script>
-  <script defer src="worldclass/cot-intelligence.js?v=54de58faabbd" data-cot-intelligence-asset="js"></script>
-  <script defer src="worldclass/report-taxonomy.js?v=d1224f5c8efc" data-cot-intelligence-asset="report-taxonomy-js"></script>
-  <script defer src="worldclass/current-edge-model.js?v=b1c509317c07" data-cot-intelligence-asset="current-edge-model"></script>
-  <script defer src="worldclass/current-edge-command.js?v=e3c2ac77b00a" data-cot-intelligence-asset="current-edge-js"></script>
-  <script defer src="worldclass/mobile-ux-runtime.js?v=18ac2e50ad05" data-cot-intelligence-asset="mobile-ux-runtime"></script>
-  <script defer src="worldclass/cot-intelligence-worldclass-ux.js?v=e12c21d52950" data-cot-intelligence-asset="worldclass-ux-runtime"></script>
-  <script defer src="worldclass/ux-hardening.js?v=0a2d592c2e7f" data-cot-intelligence-asset="ux-hardening-js"></script>
-  <script defer src="worldclass/cot-intelligence-v2-copy.js?v=ed66f5d5873f" data-cot-intelligence-asset="v2-copy-js"></script>
+  <script defer src="worldclass/cot-intelligence.js?v=6e54d6e9dc34" data-cot-intelligence-asset="js"></script>
+  <script defer src="worldclass/report-taxonomy.js?v=e5addfcd972b" data-cot-intelligence-asset="report-taxonomy-js"></script>
+  <script defer src="worldclass/current-edge-model.js?v=d507318a5c0f" data-cot-intelligence-asset="current-edge-model"></script>
+  <script defer src="worldclass/current-edge-command.js?v=3d451ecee727" data-cot-intelligence-asset="current-edge-js"></script>
+  <script defer src="worldclass/mobile-ux-runtime.js?v=b0a5974b3782" data-cot-intelligence-asset="mobile-ux-runtime"></script>
+  <script defer src="worldclass/cot-intelligence-worldclass-ux.js?v=b5ab0ea4b0be" data-cot-intelligence-asset="worldclass-ux-runtime"></script>
+  <script defer src="worldclass/ux-hardening.js?v=aedcf0c12fce" data-cot-intelligence-asset="ux-hardening-js"></script>
+  <script defer src="worldclass/cot-intelligence-v2-copy.js?v=b179c7400af8" data-cot-intelligence-asset="v2-copy-js"></script>
+  <script defer src="worldclass/observatory-ux.js?v=56d42de6c7a6" data-cot-intelligence-asset="observatory-ux-runtime"></script>
 </body>
 </html>

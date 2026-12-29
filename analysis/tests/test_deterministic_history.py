@@ -11,6 +11,7 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
+from cftc_release_calendar import normal_release_date  # noqa: E402
 from cot_direction_model import load_config  # noqa: E402
 from rebuild_directional_history import build_deterministic_history_for_market  # noqa: E402
 
@@ -47,8 +48,8 @@ class DeterministicHistoryTests(unittest.TestCase):
         )
         for row in rows[-20:]:
             report = pd.Timestamp(row["report_date"])
-            expected_friday = report + pd.Timedelta(days=3)
-            self.assertEqual(row["scheduled_release_date"], expected_friday.date().isoformat())
+            expected_release = normal_release_date(report).isoformat()
+            self.assertEqual(row["scheduled_release_date"], expected_release)
             if row["signal_price_date"] is not None:
                 self.assertGreaterEqual(row["signal_price_date"], row["scheduled_release_date"])
 

@@ -1,11 +1,18 @@
 #!/usr/bin/env python3
 """Select a compact current COT edge stack from release-corrected v2 evidence.
 
-Nested percentile triggers are one current event, not independent signals. Keep
-one evidence-best crossed threshold per actor series. Weekday cells carry only
-fields rendered by the weekday path; 1W/2W/4W/13W/26W retain the richer fields
-required by the current-edge UI and immutable prospective actor-edge ledger.
-Full 15-horizon evidence stays in lazy cot-edge-details payloads.
+Nested percentile triggers are one current event, not independent signals, but
+the evidence-best crossed threshold can differ by forward horizon.  The old
+runtime selected one threshold using its best classification across *any*
+horizon and then reused that threshold at 1W/2W/etc.  That made a threshold
+validated at (say) 13W appear authoritative at 1W even when its 1W cell was only
+discovery evidence.
+
+Schema v6 keeps one actor row, but records the evidence-best crossed threshold
+for every forward horizon.  Only threshold profiles actually selected by at
+least one forward horizon are materialized, keeping the runtime compact while
+allowing the UI to show a coherent weekday/forward profile for the exact
+threshold selected at the user's horizon.
 """
 from __future__ import annotations
 import json
@@ -32,6 +39,13 @@ def metric_payload(actor,series,direction,threshold,horizon,inf):
  p=presentation(actor,series,direction,threshold,horizon)
  if horizon in WEEKDAYS:return {'horizon':horizon,'n':p.get('n'),'conditional_return_pct':p.get('conditional_return_pct'),'excess_vs_baseline_pp':p.get('excess_vs_baseline_pp')}
  return {'horizon':horizon,**p,'evidence_status':inf.get('classification'),'independent_n':inf.get('independent_n'),'family_fdr_q':inf.get('family_fdr_q'),'global_fdr_q':inf.get('global_fdr_q')}
+def sample_band(n):
+ n=int(n or 0)
+ return 1 if n>=15 else 0
+def horizon_rank(edge,inf,metric):
+ """Select one nested trigger without optimizing on realized edge magnitude."""
+ cls=str(inf.get('classification') or 'DISCOVERY_ONLY');n=int(inf.get('independent_n') or 0);threshold=int(edge.get('threshold') or 0)
+ return (RANK.get(cls,0),sample_band(n),threshold,n)
 def main():
  current=load(CURRENT);registry=load(REGISTRY);inference=load(INFERENCE);actor=load(ACTOR)
  for name,payload in (('registry',registry),('inference',inference),('actor',actor)):
@@ -46,18 +60,34 @@ def main():
   if direction==edge.get('direction') and magnitude is not None and threshold>0 and float(magnitude)>=threshold:crossed[series].append(edge)
  by_market=defaultdict(list)
  for series,edges in crossed.items():
-  state=states[series];edge=max(edges,key=lambda e:(RANK.get(str(e.get('best_classification') or 'DISCOVERY_ONLY'),0),int(e.get('threshold') or 0),int(e.get('best_independent_n') or 0)));direction=str(state.get('direction') or 'FLAT');threshold=int(edge.get('threshold') or 0);evidence=inf_by_key.get((series,direction,threshold),{});metrics=[]
-  for horizon in ACTIVE_HORIZONS:
-   inf=evidence.get(horizon)
-   if inf:metrics.append(metric_payload(actor,series,direction,threshold,horizon,inf))
-  cls=str(edge.get('best_classification') or 'DISCOVERY_ONLY');row={'series':series,'dataset':edge.get('dataset'),'actor_label':state.get('actor_label'),'actor_role':edge.get('actor_role'),'direction':direction,'current_position_percentile':state.get('position_percentile'),'current_change_percentile':state.get('change_magnitude_percentile'),'current_delta_net_contracts':state.get('delta_net_contracts'),'current_delta_net_oi_pp':state.get('delta_net_oi_pp'),'selected_threshold':threshold,'historical_classification':cls,'evidence_status':cls,'metrics':metrics};by_market[str(edge.get('market'))].append(row)
- output={'schema_version':5,'research_generation':'release-corrected-v2','information_contract_version':'cftc-public-availability-v2','source_registry':'cot-edge-registry-v2.json','pp_definition':'percentage points versus unconditional holdout return, not an absolute price forecast','governance':{'production_model_changed':False,'automatic_promotion_allowed':False,'nested_threshold_policy':'one evidence-best crossed threshold per actor series; evidence rank first then highest crossed percentile','mechanical_dependency_policy':'aggregate mirror rows are excluded from independent active-condition counts; non-reportable uses the canonical market dataset only','weekday_metric_schema':'horizon,n,conditional_return_pct,excess_vs_baseline_pp','forward_metric_schema':'full ledger/display fields for 1w,2w,4w,13w,26w','materialized_horizons':list(ACTIVE_HORIZONS),'continuous_metrics':'full 15-horizon context remains lazy in corrected detail payloads'},'by_market':{},'active_edge_count':0,'active_threshold_count':0,'production_model_changed':False,'automatic_promotion_allowed':False}
+  state=states[series];direction=str(state.get('direction') or 'FLAT');selections={};selected_edges={}
+  for horizon in FORWARD:
+   candidates=[]
+   for edge in edges:
+    threshold=int(edge.get('threshold') or 0);inf=inf_by_key.get((series,direction,threshold),{}).get(horizon)
+    if not inf:continue
+    metric=metric_payload(actor,series,direction,threshold,horizon,inf);candidates.append((horizon_rank(edge,inf,metric),edge,inf,metric))
+   if not candidates:continue
+   _,edge,inf,metric=max(candidates,key=lambda item:item[0]);threshold=int(edge.get('threshold') or 0);selected_edges[threshold]=edge
+   selections[horizon]={'selected_threshold':threshold,'evidence_status':str(inf.get('classification') or 'DISCOVERY_ONLY'),'independent_n':inf.get('independent_n'),'excess_vs_baseline_pp':metric.get('excess_vs_baseline_pp')}
+  if not selections:continue
+  profiles={}
+  for threshold in sorted(selected_edges):
+   evidence=inf_by_key.get((series,direction,threshold),{});metrics=[]
+   for horizon in ACTIVE_HORIZONS:
+    inf=evidence.get(horizon)
+    if inf:metrics.append(metric_payload(actor,series,direction,threshold,horizon,inf))
+   profiles[str(threshold)]=metrics
+  compat=selections.get('1w') or next((selections[h] for h in FORWARD if h in selections),None)
+  threshold=int(compat['selected_threshold']);edge=selected_edges[threshold];metrics=profiles[str(threshold)];cls=str(compat.get('evidence_status') or 'DISCOVERY_ONLY')
+  row={'series':series,'dataset':edge.get('dataset'),'actor_label':state.get('actor_label'),'actor_role':edge.get('actor_role'),'direction':direction,'current_position_percentile':state.get('position_percentile'),'current_change_percentile':state.get('change_magnitude_percentile'),'current_delta_net_contracts':state.get('delta_net_contracts'),'current_delta_net_oi_pp':state.get('delta_net_oi_pp'),'selected_threshold':threshold,'historical_classification':cls,'evidence_status':cls,'metrics':metrics,'horizon_selections':selections,'threshold_profiles':profiles};by_market[str(edge.get('market'))].append(row)
+ output={'schema_version':6,'research_generation':'release-corrected-v2','information_contract_version':'cftc-public-availability-v2','source_registry':'cot-edge-registry-v2.json','pp_definition':'percentage points versus unconditional holdout return, not an absolute price forecast','governance':{'production_model_changed':False,'automatic_promotion_allowed':False,'nested_threshold_policy':'one evidence-best crossed threshold per actor series and forward horizon; evidence class first, independent-sample eligibility second, then highest crossed percentile','mechanical_dependency_policy':'aggregate mirror rows are excluded from independent active-condition counts; non-reportable uses the canonical market dataset only','weekday_metric_schema':'horizon,n,conditional_return_pct,excess_vs_baseline_pp','forward_metric_schema':'full ledger/display fields for 1w,2w,4w,13w,26w','materialized_horizons':list(ACTIVE_HORIZONS),'threshold_profiles':'only thresholds selected by at least one forward horizon are materialized; weekday/forward path uses the same selected threshold','continuous_metrics':'full 15-horizon context remains lazy in corrected detail payloads'},'by_market':{},'active_edge_count':0,'active_threshold_count':0,'production_model_changed':False,'automatic_promotion_allowed':False}
  for market,rows in sorted(by_market.items()):
   rows=canonical_active_rows(market,rows)
   def rank_key(row):
-   cls=RANK.get(str(row.get('evidence_status') or 'DISCOVERY_ONLY'),0);one_week=next((m for m in row.get('metrics') or [] if m.get('horizon')=='1w'),{});edge=abs(float(one_week.get('excess_vs_baseline_pp') or 0));return (-cls,-edge,-float(row.get('current_change_percentile') or 0),str(row.get('series')))
+   sel=(row.get('horizon_selections') or {}).get('1w') or {};cls=RANK.get(str(sel.get('evidence_status') or 'DISCOVERY_ONLY'),0);n=int(sel.get('independent_n') or 0);edge=abs(float(sel.get('excess_vs_baseline_pp') or 0));return (-cls,-sample_band(n),-edge,-n,-float(row.get('current_change_percentile') or 0),str(row.get('series')))
   rows.sort(key=rank_key);output['by_market'][market]={'active_thresholds':rows,'continuous_context':[]};output['active_edge_count']+=len(rows)
  output['active_threshold_count']=output['active_edge_count'];OUT.write_text(json.dumps(output,separators=(',',':'),sort_keys=True)+'\n',encoding='utf-8')
- if OUT.stat().st_size>180000:raise RuntimeError(f'active-edge v2 runtime too large: {OUT.stat().st_size}')
+ if OUT.stat().st_size>200000:raise RuntimeError(f'active-edge v2 runtime too large: {OUT.stat().st_size}')
  print(f'Saved {OUT} · active={output["active_edge_count"]} · bytes={OUT.stat().st_size}')
 if __name__=='__main__':main()

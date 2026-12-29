@@ -349,10 +349,37 @@
     }
     return weightSum ? Math.max(0, Math.min(100, 50 + sum / weightSum)) : null;
   }
+  // Static-bundle path: the governed regime file can lag the COT bundle by several
+  // releases. When cot-current-state.json carries percentiles for the newest report,
+  // score that report instead of presenting the older regime score as current.
+  function snapshotRegimeCurrent(dataset, market, fallback) {
+    const records = window.__COT_WORLDCLASS_BASE__?.COT_DATA?.[dataset]?.[market]?.records || [];
+    const latestDate = records.at(-1)?.date;
+    const states = currentStateSnapshot?.actor_states || {};
+    if (!latestDate || (fallback?.report_date && fallback.report_date >= latestDate)) return fallback;
+    const weights = window.__COT_WORLDCLASS_BASE__?.MODEL_SPEC?.score_models?.[dataset]?.category_weights || {};
+    const row = { date: latestDate };
+    for (const actor of Object.keys(weights)) {
+      const actorState = states[`${dataset}:${market}:${actor}`];
+      if (actorState?.report_date_tuesday !== latestDate) continue;
+      row[`${actor}_position_percentile`] = actorState.position_percentile;
+    }
+    const score = scoreAt(dataset, row);
+    if (score === null) return fallback;
+    const thresholds = window.__COT_WORLDCLASS_BASE__?.MODEL_SPEC?.thresholds || {};
+    const cotState = score >= (thresholds.bullish ?? 60) ? 'bullish' : score <= (thresholds.bearish ?? 40) ? 'bearish' : 'neutral';
+    const fourWeeksBefore = new Date(`${latestDate}T12:00:00Z`); fourWeeksBefore.setUTCDate(fourWeeksBefore.getUTCDate() - 28);
+    const priorScore = fallback?.report_date === fourWeeksBefore.toISOString().slice(0, 10) ? finiteNumber(fallback.cot_score) : null;
+    const release = states[`${dataset}:${market}:${Object.keys(weights)[0]}`]?.release_date_friday || null;
+    return { ...fallback, report_date: latestDate, release_target_date: release, signal_date: release,
+      cot_score: score, cot_state: cotState, cot_score_delta_4w: priorScore === null ? null : score - priorScore,
+      extreme_count: undefined, combined_state: `${cotState} COT / ${fallback?.macro_state || 'unavailable'} macro`,
+      runtime_authority: 'cot-current-state' };
+  }
   function regimeCurrent(dataset, market, fallback) {
     const records = window.__COT_WORLDCLASS_BASE__?.COT_DATA?.[dataset]?.[market]?.records || [];
     const row = records.at(-1);
-    if (!row?.runtime_authority) return fallback;
+    if (!row?.runtime_authority) return snapshotRegimeCurrent(dataset, market, fallback);
     const score = scoreAt(dataset, row), thresholds = window.__COT_WORLDCLASS_BASE__?.MODEL_SPEC?.thresholds || {};
     const cotState = score === null ? 'unavailable' : score >= (thresholds.bullish ?? 60) ? 'bullish' : score <= (thresholds.bearish ?? 40) ? 'bearish' : 'neutral';
     const beforeDate = new Date(`${row.date}T12:00:00Z`); beforeDate.setUTCDate(beforeDate.getUTCDate() - 28);
@@ -361,7 +388,12 @@
       cot_score: score, cot_state: cotState, cot_score_delta_4w: score !== null && priorScore !== null ? score - priorScore : null,
       combined_state: `${cotState} COT / ${fallback?.macro_state || 'unavailable'} macro`, runtime_authority: '/api/cot' };
   }
-  window.__COT_RUNTIME_COHERENCE__ = { applyCurrent, regimeCurrent };
+  let currentStateSnapshot = null;
+  function governedPercentile(dataset, market, actor, reportDate) {
+    const row = currentStateSnapshot?.actor_states?.[`${dataset}:${market}:${actor}`];
+    return row && (!reportDate || row.report_date_tuesday === reportDate) ? finiteNumber(row.position_percentile) : null;
+  }
+  window.__COT_RUNTIME_COHERENCE__ = { applyCurrent, regimeCurrent, governedPercentile };
 
   function buildRuntimeReleaseOverride(api) {
     const markets = {};
@@ -456,7 +488,7 @@
   }
 
   async function loadCompactBase() {
-    const response = await originalFetch(`worldclass/base.json?v=${Date.now()}`, { cache: "no-store" });
+    const response = await originalFetch(versionedAsset("worldclass/base.json"));
     if (!response.ok) throw new Error(`base.json HTTP ${response.status}`);
     const text = await response.text();
     if (!text.trim()) throw new Error("base.json is empty");
@@ -464,7 +496,7 @@
   }
 
   async function loadRuntimeModelSpec() {
-    const response = await originalFetch(`worldclass/model-spec.json?v=${Date.now()}`, { cache: "no-store" });
+    const response = await originalFetch(versionedAsset("worldclass/model-spec.json"));
     if (!response.ok) throw new Error(`model-spec.json HTTP ${response.status}`);
     const text = await response.text();
     if (!text.trim()) throw new Error("model-spec.json is empty");
@@ -504,30 +536,59 @@
     console.error("Both compact and legacy shared-data bootstrap failed; app.js will surface a hard data/model contract error rather than inventing a neutral score.", error);
   }
 
+  async function loadCurrentStateSnapshot() {
+    const response = await originalFetch(versionedAsset("worldclass/cot-current-state.json"));
+    if (!response.ok) throw new Error(`cot-current-state.json HTTP ${response.status}`);
+    currentStateSnapshot = await response.json();
+  }
+
+  function applyLiveApiOverlay(base, liveApi) {
+    if (!base || !liveApi) return;
+    window.__COT_LIVE_API__ = liveApi;
+    runtimeReleaseOverride = buildRuntimeReleaseOverride(liveApi);
+    mergeLiveCotApi(base, liveApi);
+    installSharedBase(base, window.__COT_BOOTSTRAP_SOURCE__ || "compact-base");
+    window.dispatchEvent(new CustomEvent("cot:live-api-ready", { detail: { liveApi } }));
+  }
+
   async function boot() {
+    const snapshotPromise = loadCurrentStateSnapshot().catch(error => {
+      console.warn("Current COT state snapshot unavailable; governed scores use the regime file only.", error);
+    });
     const liveApiPromise = loadLiveCotApi().catch(error => {
       console.warn("Live /api/cot unavailable; retaining validated static COT bundle.", error);
       return null;
     });
+    // Never stall initial paint for 30s on a cold /api/cot function: accept a fast
+    // response before boot, and seamlessly overlay late responses in the background.
+    const fastLiveApi = Promise.race([
+      liveApiPromise,
+      new Promise(resolve => window.setTimeout(() => resolve(null), 900))
+    ]);
+    let loadedBase = null;
     try {
       const base = await loadCompactBase();
-      const liveApi = await liveApiPromise;
+      loadedBase = base;
+      const liveApi = await fastLiveApi;
       if (liveApi) {
         window.__COT_LIVE_API__ = liveApi;
         runtimeReleaseOverride = buildRuntimeReleaseOverride(liveApi);
         mergeLiveCotApi(base, liveApi);
       }
+      await snapshotPromise;
       installSharedBase(base, "compact-base");
     } catch (compactError) {
       console.warn("Compact data bundle incomplete; recovering from tracked legacy dashboard.", compactError);
       try {
         const base = await loadLegacyBase();
-        const liveApi = await liveApiPromise;
+        loadedBase = base;
+        const liveApi = await fastLiveApi;
         if (liveApi) {
           window.__COT_LIVE_API__ = liveApi;
           runtimeReleaseOverride = buildRuntimeReleaseOverride(liveApi);
           mergeLiveCotApi(base, liveApi);
         }
+        await snapshotPromise;
         installSharedBase(base, "legacy-html-runtime-recovery");
         console.info("Recovered COT, price and macro data with canonical model metadata.");
       } catch (legacyError) {
@@ -536,6 +597,11 @@
     }
     loadApp();
     schedulePlotly();
+    if (loadedBase && !window.__COT_LIVE_API__) {
+      liveApiPromise.then(lateApi => {
+        if (lateApi && !window.__COT_LIVE_API__) applyLiveApiOverlay(loadedBase, lateApi);
+      });
+    }
   }
 
   boot();

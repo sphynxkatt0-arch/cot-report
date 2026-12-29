@@ -40,5 +40,8 @@ def main():
         assert ledger.validate_ledger(ledger_root)["outcome_count"]==len(ledger.EDGE_HORIZONS)
         tracker.POLICY=paths["policy"];track=tracker.build(ledger_root,datetime(2027,3,1,tzinfo=UTC));assert track["forecast_count"]==1 and track["outcome_count"]==8;assert track["promotion_evaluations"][0]["decision"]=="RESEARCH_ONLY";assert track["governance"]["historical_backfill_allowed"] is False
         core_paths=list((ledger_root/"live"/"forecasts").rglob("*.json")) if (ledger_root/"live"/"forecasts").exists() else [];assert core_paths==[],"actor-edge lifecycle must not write core ledger namespace"
+        v6_path=cfg/"active-v6.json";dump(v6_path,{**active,"schema_version":6});generator.ACTIVE=v6_path
+        try:generator.generate(t/"v6-refused",now);raise AssertionError("schema-v6 horizon-specific thresholds must not be issued through ledger schema v1")
+        except RuntimeError as exc:assert "horizon-specific active thresholds" in str(exc)
         print("Actor-edge prospective ledger contract PASS")
 if __name__=="__main__":main()

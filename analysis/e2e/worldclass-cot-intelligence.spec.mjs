@@ -64,6 +64,66 @@ test('research groups governed positioning, backtest, macro and provenance evide
   await expect(backtests).toContainText(/Current COT regime/i);
 });
 
+test('Research selected edge matches the authoritative selected-horizon Market edge', async ({ page }) => {
+  for (const horizon of ['1w', '4w']) {
+    await open(page, `?market=sp500&horizon=${horizon}&view=research&report=legacy`);
+    await expect(page.locator('#cotResearchActiveEdges')).toBeVisible();
+    const expected = await page.evaluate(() => {
+      const model = window.__COT_CURRENT_EDGE_MODEL__;
+      const directional = new Set(['PRIMARY_DIRECTIONAL', 'SECONDARY_DIRECTIONAL']);
+      const top = model.rankedEdges(model.state.horizon, model.state.market, { validatedOnly: true })
+        .find(item => directional.has(item?.row?.actor_role)) || null;
+      return top ? {
+        dataset: top.row.dataset,
+        series: top.row.series,
+        threshold: String(top.row.selected_threshold),
+        status: model.evidenceStatus(top.row, top.metric),
+        edge: Number(top.metric.excess_vs_baseline_pp)
+      } : null;
+    });
+
+    const selected = page.locator('[data-research-edge-state="SELECTED EDGE"]');
+    if (!expected) {
+      await expect(selected).toHaveCount(0);
+      continue;
+    }
+    await expect(selected).toHaveCount(1);
+    await expect(selected).toHaveAttribute('data-series', expected.series);
+    await expect(selected).toHaveAttribute('data-threshold', expected.threshold);
+    await expect(selected).toHaveAttribute('data-horizon', horizon);
+    await expect(selected).toHaveAttribute('data-dataset', expected.dataset);
+    await expect(selected).toContainText(expected.status.replaceAll('_', ' '));
+    const text = (await selected.innerText()).replaceAll('−', '-').replaceAll(',', '.');
+    expect(text).toContain(Math.abs(expected.edge).toFixed(2));
+    await expect(page.locator('#cotIntelligence')).not.toContainText('STRONGEST CURRENT DIRECTIONAL EDGE');
+    const labels = await page.locator('[data-research-edge]').evaluateAll(nodes => nodes.map(node => node.dataset.researchEdgeState));
+    expect(labels.every(label => ['SELECTED EDGE', 'OTHER ACTIVE CONDITION', 'CONTEXT ONLY'].includes(label))).toBeTruthy();
+  }
+});
+
+test('horizon-specific threshold selection does not reuse the 1W trigger at 4W', async ({ page }) => {
+  // Thresholds change with each weekly report, so assert the per-horizon rule, not fixed values.
+  await open(page, '?market=sp500&horizon=1w&view=today');
+  const mismatches = await page.evaluate(() => {
+    const model = window.__COT_CURRENT_EDGE_MODEL__;
+    const out = [];
+    for (const block of Object.values(model.state.active.all_taxonomy_by_market || {})) {
+      for (const row of block.active_thresholds || []) {
+        for (const [horizon, selection] of Object.entries(row.horizon_selections || {})) {
+          const effective = model.effectiveRow(row, horizon);
+          const metric = model.metricFor(effective, horizon);
+          if (Number(effective.selected_threshold) !== Number(selection.selected_threshold)
+            || Math.abs(Number(metric?.excess_vs_baseline_pp) - Number(selection.excess_vs_baseline_pp)) > 1e-6) {
+            out.push(`${row.series} ${horizon}`);
+          }
+        }
+      }
+    }
+    return out;
+  });
+  expect(mismatches).toEqual([]);
+});
+
 test('research view exposes cross-market evidence only on demand', async ({ page }) => {
   await open(page, '?market=nq&view=overview');
   await expect(page.locator('#wcCrossActorPanel')).toBeHidden();

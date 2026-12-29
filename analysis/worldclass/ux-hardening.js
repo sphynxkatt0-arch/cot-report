@@ -45,7 +45,7 @@
 
   function dateLabel(date) {
     if (!date) return "n/a";
-    return new Intl.DateTimeFormat(undefined, {
+    return new Intl.DateTimeFormat("en-US", {
       month: "short",
       day: "numeric",
       year: "numeric",

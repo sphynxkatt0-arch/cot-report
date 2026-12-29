@@ -11,12 +11,13 @@
    Backgrounds are flat. Color carries meaning only: success, danger, warning.
    Motion: cubic-bezier(.22, 1, .36, 1); 300ms for color, 500ms for movement. */
 
-@import url("https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap");
 
 :root,
 html[data-theme="dark"] {
   color-scheme: dark;
   --font-body: Geist, ui-sans-serif, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
   --font-display: var(--font-body);
   --t-xs: 12px;
   --t-sm: 14px;
@@ -289,6 +290,8 @@ html body :not(#_):is(strong, span).neutral { color: var(--text) !important; }
   box-shadow: none !important;
 }
 .status-pill.live .status-dot { animation: none !important; box-shadow: none !important; }
+/* The decision header already shows report and release dates. */
+.decision-first-ready .topbar-actions #freshnessPill { display: none !important; }
 
 /* Segmented controls: muted track, raised active pill ------------------------- */
 
@@ -454,37 +457,43 @@ html body .decision-model-family button:not(#_) {
 .decision-fold > summary:hover { background: transparent !important; }
 .decision-fold > summary:hover > span { color: var(--muted); }
 .decision-fold-body { padding: 0 16px 16px !important; gap: 12px !important; }
-.decision-fold[open] > .decision-fold-body { animation: arc-rise var(--dur-move) var(--ease) both; }
+.decision-fold[open] > .decision-fold-body { animation: none !important; }
 .market-fold { margin-top: 12px !important; }
 @keyframes arc-rise {
   from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: none; }
 }
 
-/* Loading: skeleton bars instead of spinners ----------------------------------- */
+/* Loading: calm, delayed reveal so fast/cached opens show zero overlay flash -- */
 
+.loading-overlay {
+  background: color-mix(in oklch, var(--bg) 94%, transparent) !important;
+  opacity: 0;
+  pointer-events: none;
+  animation: arc-loading-delay 0s linear .25s forwards !important;
+  transition: opacity .15s var(--ease), visibility .15s var(--ease) !important;
+}
+.loading-overlay.done {
+  animation: none !important;
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+@keyframes arc-loading-delay {
+  to { opacity: 1; pointer-events: auto; }
+}
 .loader {
-  width: 160px !important;
-  height: 8px !important;
+  width: 96px !important;
+  height: 3px !important;
   border: 0 !important;
-  border-radius: 4px !important;
-  background: var(--surface-3) !important;
+  border-radius: 999px !important;
+  background: var(--line-strong) !important;
   box-shadow: none !important;
-  animation: arc-pulse 1.4s var(--ease) infinite alternate !important;
+  animation: none !important;
 }
 #currentEdgeCommand > .decision-loading::before {
-  width: 96px !important;
-  height: 8px !important;
-  margin: 0 0 12px !important;
-  display: block !important;
-  border: 0 !important;
-  border-radius: 4px !important;
-  background: var(--surface-3) !important;
-  animation: arc-pulse 1.4s var(--ease) infinite alternate !important;
-}
-@keyframes arc-pulse {
-  from { opacity: .45; }
-  to { opacity: 1; }
+  display: none !important;
+  animation: none !important;
 }
 
 /* Leftover decoration from earlier layers ------------------------------------- */
@@ -505,12 +514,711 @@ footer { border-top: 1px solid var(--line) !important; }
 ::-webkit-scrollbar-thumb { background: var(--line-strong) !important; border-color: var(--bg) !important; }
 ::-webkit-scrollbar-thumb:hover { background: var(--muted-2) !important; }
 
+/* Screen-reader only utility & toast notifications --------------------------- */
+.sr-only {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip-path: inset(50%) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+.cot-toast {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 900;
+  padding: 8px 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--surface-3);
+  color: var(--text);
+  box-shadow: var(--shadow-raised);
+  opacity: 0;
+  transform: translateY(12px);
+  pointer-events: none;
+  transition: opacity var(--dur-color) var(--ease), transform var(--dur-move) var(--ease);
+}
+.cot-toast.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Monospace strictly for tabular data, numeric columns, kbd and hashes ------- */
+html body :not(#_):is(code, kbd, .decision-num, .decision-cot-change-row > strong, .decision-cot-change-row > span,
+  .decision-scanner-list strong, .decision-radar-cot, .decision-grade-pill, .decision-fold-badge,
+  .decision-horizon-matrix-grid strong, .live-track-audit code) {
+  font-family: var(--font-mono) !important;
+}
+
+/* Compact 12px UI controls, badges, and palette metadata beat base reset ----- */
+html body :not(#_):is(.decision-pillar, .decision-action-pill, .decision-radar-count, .decision-radar-cot,
+  .decision-grade-pill, .decision-horizon-matrix-label, .decision-horizon-matrix-grid span, .decision-sort-btn,
+  .decision-role-tag, .decision-folds-bar > span, .decision-fold-badge, .cot-cmd-trigger kbd, .cot-cmd-close,
+  .cot-cmd-group, .cot-cmd-item small, .cot-cmd-foot, .cot-cmd-foot kbd, .decision-chip-arrow) {
+  font-size: var(--t-xs) !important;
+  line-height: var(--lh-xs) !important;
+}
+html body :not(#_):is(.decision-action-pill, .decision-grade-pill, .decision-horizon-matrix-grid strong,
+  .decision-extreme-val > .decision-num, .cot-cmd-trigger) {
+  font-weight: 600 !important;
+}
+html body :not(#_):is(.decision-pillar, .decision-radar-count, .decision-radar-name > span, .decision-sort-btn,
+  .decision-folds-bar > span, .decision-fold-badge, .cot-cmd-group) {
+  font-weight: 500 !important;
+}
+
+/* Verdict 2.0: 4-pillar alignment rail, quick actions, and KPI micro-gauges -- */
+
+html body .decision-verdict .decision-title-row:not(#_) {
+  display: flex !important;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px 24px !important;
+  flex-wrap: wrap;
+}
+.decision-verdict-rail {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  flex: 0 0 auto;
+}
+.decision-pillar-rail {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.decision-pillar {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 6px !important;
+  background: var(--surface-2) !important;
+  font-size: var(--t-xs) !important;
+  line-height: var(--lh-xs) !important;
+  font-weight: 500 !important;
+  color: var(--muted) !important;
+}
+.decision-pillar i {
+  font-style: normal !important;
+  font-size: 10px !important;
+  line-height: 1 !important;
+}
+.decision-pillar.positive {
+  border-color: color-mix(in oklch, var(--green) 36%, var(--line)) !important;
+  background: var(--green-soft) !important;
+  color: var(--green) !important;
+}
+.decision-pillar.negative {
+  border-color: color-mix(in oklch, var(--red) 36%, var(--line)) !important;
+  background: var(--red-soft) !important;
+  color: var(--red) !important;
+}
+.decision-verdict-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.decision-action-pill {
+  padding: 6px 12px !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 999px !important;
+  background: var(--surface-2) !important;
+  color: var(--text) !important;
+  font-size: var(--t-xs) !important;
+  line-height: var(--lh-xs) !important;
+  font-weight: 600 !important;
+  cursor: pointer;
+}
+.decision-action-pill:hover {
+  background: var(--surface-3) !important;
+  border-color: var(--line-strong) !important;
+}
+
+/* KPI chip clickable affordance + 0-100 threshold meters */
+.decision-chip-head {
+  display: flex !important;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  gap: 8px;
+}
+.decision-chip-arrow {
+  font-style: normal !important;
+  color: var(--muted) !important;
+  font-size: var(--t-xs) !important;
+  line-height: 1 !important;
+  transition: transform var(--dur-move) var(--ease), color var(--dur-color) var(--ease);
+}
+.decision-chips > button:hover .decision-chip-arrow,
+.decision-chips > button:focus-visible .decision-chip-arrow {
+  color: var(--text) !important;
+  transform: translate(2px, -2px);
+}
+.decision-meter {
+  position: relative;
+  width: 100%;
+  height: 4px;
+  margin-top: 8px;
+  margin-bottom: 4px;
+  border-radius: 999px;
+  background: var(--surface-3);
+  overflow: visible;
+}
+.decision-meter.empty { opacity: .45; }
+.decision-meter-tick {
+  position: absolute;
+  top: -1px;
+  width: 1px;
+  height: 6px;
+  background: var(--line-strong);
+  z-index: 1;
+}
+.decision-meter i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 999px;
+  background: var(--muted);
+}
+.decision-meter.positive i { background: var(--green); }
+.decision-meter.negative i { background: var(--red); }
+.decision-meter b {
+  position: absolute;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--text);
+  border: 2px solid var(--surface);
+  transform: translate(-50%, -50%);
+  z-index: 2;
+}
+.decision-meter.positive b { background: var(--green); }
+.decision-meter.negative b { background: var(--red); }
+
+/* Market Radar (upgraded Opportunity Scanner) -------------------------------- */
+
+.decision-radar-count {
+  padding: 4px 8px !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 6px !important;
+  background: var(--surface-2) !important;
+  color: var(--muted) !important;
+  font-size: var(--t-xs) !important;
+  line-height: var(--lh-xs) !important;
+  font-weight: 500 !important;
+  white-space: nowrap;
+}
+.decision-scanner-list button {
+  grid-template-columns: minmax(96px, 1fr) minmax(88px, auto) 24px !important;
+  padding: 8px 12px !important;
+  gap: 8px !important;
+}
+.decision-radar-name {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.decision-radar-name > span {
+  font-weight: 500 !important;
+  color: var(--text) !important;
+}
+.decision-radar-cot {
+  font-size: var(--t-xs) !important;
+  line-height: var(--lh-xs) !important;
+  color: var(--muted) !important;
+}
+.decision-radar-cot.positive { color: var(--green) !important; }
+.decision-radar-cot.negative { color: var(--red) !important; }
+.decision-scanner-list strong {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  font-weight: 500 !important;
+}
+.decision-radar-bar {
+  display: block;
+  width: 64px;
+  height: 3px;
+  border-radius: 999px;
+  background: var(--surface-3);
+  overflow: hidden;
+}
+.decision-radar-bar b {
+  display: block;
+  height: 100%;
+  margin-left: auto;
+  border-radius: 999px;
+  background: var(--muted);
+}
+.decision-radar-bar.positive b { background: var(--green); }
+.decision-radar-bar.negative b { background: var(--red); }
+.decision-grade-pill {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--line) !important;
+  border-radius: 6px !important;
+  background: var(--surface-2) !important;
+  color: var(--muted) !important;
+  font-size: var(--t-xs) !important;
+  font-weight: 600 !important;
+}
+.decision-grade-pill.strong {
+  border-color: color-mix(in oklch, var(--green) 40%, var(--line)) !important;
+  background: var(--green-soft) !important;
+  color: var(--green) !important;
+}
+.decision-grade-pill.supported {
+  border-color: var(--line-strong) !important;
+  color: var(--text) !important;
+}
+.decision-grade-pill.mixed {
+  border-color: color-mix(in oklch, var(--amber) 40%, var(--line)) !important;
+  background: var(--amber-soft) !important;
+  color: var(--amber) !important;
+}
+
+.decision-horizon-matrix {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.decision-horizon-matrix-label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: var(--t-xs) !important;
+  line-height: var(--lh-xs) !important;
+  font-weight: 500 !important;
+  color: var(--muted) !important;
+}
+.decision-horizon-matrix-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+}
+.decision-horizon-matrix-grid button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 4px !important;
+  border: 1px solid var(--line) !important;
+  border-radius: var(--radius-sm) !important;
+  background: transparent !important;
+  cursor: pointer;
+}
+.decision-horizon-matrix-grid button:hover {
+  background: var(--surface-2) !important;
+  border-color: var(--line-strong) !important;
+}
+.decision-horizon-matrix-grid button.active {
+  background: var(--surface-3) !important;
+  border-color: var(--line-strong) !important;
+}
+.decision-horizon-matrix-grid span {
+  font-size: var(--t-xs) !important;
+  line-height: var(--lh-xs) !important;
+  color: var(--muted) !important;
+}
+.decision-horizon-matrix-grid strong {
+  font-size: var(--t-sm) !important;
+  line-height: var(--lh-sm) !important;
+  font-weight: 600 !important;
+  color: var(--text) !important;
+}
+
+/* Actor table upgrades: sort buttons, inline flow bars & percentile meters --- */
+
+.decision-table-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  flex: 0 0 auto;
+}
+.decision-sort-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  width: 100%;
+  min-height: 28px;
+  padding: 2px 0;
+  border: 0 !important;
+  background: transparent !important;
+  color: var(--muted) !important;
+  font-size: var(--t-xs) !important;
+  line-height: var(--lh-xs) !important;
+  font-weight: 500 !important;
+  cursor: pointer;
+}
+.decision-cot-change-head > :first-child .decision-sort-btn {
+  justify-content: flex-start;
+}
+.decision-sort-btn:hover,
+.decision-sort-btn.sorted {
+  color: var(--text) !important;
+}
+.decision-sort-glyph {
+  font-style: normal !important;
+  font-size: 10px !important;
+  opacity: .45;
+}
+.decision-sort-btn:hover .decision-sort-glyph,
+.decision-sort-btn.sorted .decision-sort-glyph {
+  opacity: 1;
+}
+.decision-role-tag {
+  display: inline-block;
+  margin-right: 4px;
+  padding: 1px 6px !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 6px !important;
+  background: var(--surface-2) !important;
+  color: var(--muted) !important;
+  font-size: var(--t-xs) !important;
+  line-height: var(--lh-xs) !important;
+}
+.decision-role-tag.directional {
+  border-color: var(--line-strong) !important;
+  color: var(--text) !important;
+}
+.decision-cot-change-row .decision-weekly-change,
+.decision-cot-change-row .decision-pct-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+.decision-flow-bar {
+  display: block;
+  width: 100%;
+  max-width: 72px;
+  height: 3px;
+  border-radius: 999px;
+  background: var(--surface-3);
+  overflow: hidden;
+}
+.decision-flow-bar b {
+  display: block;
+  height: 100%;
+  margin-left: auto;
+  border-radius: 999px;
+  background: var(--muted);
+}
+.decision-flow-bar.pos b { background: var(--green); }
+.decision-flow-bar.neg b { background: var(--red); }
+
+.decision-pct-bar {
+  display: block;
+  width: 100%;
+  max-width: 56px;
+  height: 3px;
+  border-radius: 999px;
+  background: var(--surface-3);
+  overflow: hidden;
+}
+.decision-pct-bar b {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--muted);
+}
+.decision-pct-bar.extreme-high b { background: var(--amber); }
+.decision-pct-bar.extreme-low b { background: var(--green); }
+.decision-extreme-val > .decision-num {
+  color: var(--amber) !important;
+  font-weight: 600 !important;
+}
+
+/* Fold toolbar, live telemetry preview pills & native CSS accordion motion --- */
+
+.decision-folds-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 8px;
+  padding: 0 4px;
+}
+.decision-folds-bar > span {
+  font-size: var(--t-xs) !important;
+  line-height: var(--lh-xs) !important;
+  font-weight: 500 !important;
+  color: var(--muted) !important;
+}
+.decision-fold > summary {
+  align-items: center !important;
+}
+.decision-fold-badge {
+  margin-left: auto;
+  padding: 4px 8px !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 6px !important;
+  background: var(--surface-2) !important;
+  color: var(--muted) !important;
+  font-size: var(--t-xs) !important;
+  line-height: var(--lh-xs) !important;
+  font-weight: 500 !important;
+  white-space: nowrap;
+}
+/* Disable layout/height animation on folds during re-renders; keep transitions crisp */
+.decision-fold::details-content {
+  overflow: clip;
+  contain: layout;
+}
+.decision-fold:not([open])::details-content {
+  block-size: 0;
+}
+
+/* Alert strip tidy alignment between fold groups */
+.alert-strip {
+  margin: 12px 0 !important;
+  padding: 12px 16px !important;
+  border: 1px solid color-mix(in oklch, var(--red) 34%, var(--line)) !important;
+  border-radius: var(--radius-lg) !important;
+  background: var(--red-soft) !important;
+  color: var(--text) !important;
+}
+
+/* Native Command Palette (<dialog closedby="any">) --------------------------- */
+
+.cot-cmd-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 8px 12px !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 999px !important;
+  background: var(--surface-2) !important;
+  color: var(--muted) !important;
+  cursor: pointer;
+}
+.cot-cmd-trigger:hover {
+  background: var(--surface-3) !important;
+  border-color: var(--line-strong) !important;
+  color: var(--text) !important;
+}
+.cot-cmd-trigger svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+.cot-cmd-trigger kbd {
+  padding: 2px 6px;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: var(--t-xs) !important;
+  line-height: 1 !important;
+}
+
+dialog.cot-cmd-dialog {
+  width: min(560px, calc(100vw - 32px));
+  max-height: min(520px, calc(100dvh - 64px));
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-raised);
+  overflow: hidden;
+}
+dialog.cot-cmd-dialog:modal {
+  overscroll-behavior: contain;
+}
+dialog.cot-cmd-dialog::backdrop {
+  background: oklch(0% 0 0 / .56);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+@media (prefers-reduced-motion: no-preference) {
+  dialog.cot-cmd-dialog[open] {
+    animation: arc-rise var(--dur-color) var(--ease) both;
+  }
+}
+.cot-cmd-shell {
+  display: flex;
+  flex-direction: column;
+  max-height: inherit;
+}
+.cot-cmd-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--line);
+  transition: border-color var(--dur-color) var(--ease);
+}
+.cot-cmd-head:focus-within {
+  border-bottom-color: var(--line-strong);
+}
+.cot-cmd-icon {
+  width: 16px;
+  height: 16px;
+  color: var(--muted);
+  flex-shrink: 0;
+}
+html body .cot-cmd-input:not(#_):focus,
+html body .cot-cmd-input:not(#_):focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+}
+.cot-cmd-input {
+  flex: 1;
+  min-width: 0;
+  border: 0 !important;
+  background: transparent !important;
+  color: var(--text) !important;
+  font-size: var(--t-sm) !important;
+  line-height: var(--lh-sm) !important;
+  outline: none !important;
+}
+.cot-cmd-input::placeholder { color: var(--muted); }
+.cot-cmd-close {
+  padding: 4px 8px !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 6px !important;
+  background: var(--surface-2) !important;
+  color: var(--muted) !important;
+  font-size: var(--t-xs) !important;
+  line-height: var(--lh-xs) !important;
+  cursor: pointer;
+}
+.cot-cmd-list {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 8px;
+}
+.cot-cmd-group {
+  padding: 8px 8px 4px;
+  font-size: var(--t-xs) !important;
+  line-height: var(--lh-xs) !important;
+  font-weight: 500 !important;
+  color: var(--muted) !important;
+}
+.cot-cmd-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 8px 12px !important;
+  border: 1px solid transparent !important;
+  border-radius: var(--radius-sm) !important;
+  background: transparent !important;
+  color: var(--text) !important;
+  text-align: left;
+  cursor: pointer;
+}
+.cot-cmd-item.selected,
+.cot-cmd-item:hover {
+  background: var(--surface-2) !important;
+  border-color: var(--line) !important;
+}
+.cot-cmd-item.is-active > span::after {
+  content: " · current";
+  color: var(--muted);
+  font-size: var(--t-xs);
+}
+.cot-cmd-item small {
+  color: var(--muted) !important;
+  font-size: var(--t-xs) !important;
+}
+.cot-cmd-empty {
+  padding: 24px 16px;
+  text-align: center;
+  color: var(--muted);
+}
+.cot-cmd-foot {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 8px 16px;
+  border-top: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: var(--t-xs) !important;
+}
+.cot-cmd-foot kbd {
+  display: inline-block;
+  margin-right: 4px;
+  padding: 2px 4px;
+  border: 1px solid var(--line-strong);
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: var(--t-xs) !important;
+}
+
+/* Research & Live Record precision fixes ------------------------------------- */
+
+.decision-why summary {
+  display: flex !important;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--text) !important;
+}
+.decision-why summary span {
+  float: none !important;
+  color: var(--muted) !important;
+}
+#researchWorkspace .cot-research-primary .cot-section-title + .cot-section-title {
+  display: none !important;
+}
+.cot-research-fold[open] > summary > strong::before,
+.cot-research-fold[open] > summary > strong::after {
+  content: none !important;
+}
+.cot-matrix td.strong { background: var(--green-soft) !important; color: var(--green) !important; }
+.cot-matrix td.supported { background: var(--surface-2) !important; }
+.cot-matrix td.mixed { background: var(--amber-soft) !important; color: var(--amber) !important; }
+.live-track-family {
+  border: 1px solid var(--line) !important;
+  border-radius: var(--radius-sm) !important;
+  background: transparent !important;
+}
+.live-track-family.champion {
+  border-color: var(--line-strong) !important;
+  background: var(--surface-2) !important;
+}
+
 @media (max-width: 1100px) {
-  .decision-chips > [data-health-chip] { grid-column: 1 / -1; }
+  .decision-verdict-rail { align-items: flex-start; }
 }
 @media (max-width: 700px) {
   html body .decision-title-row h2:not(#_) { font-size: var(--t-lg) !important; line-height: var(--lh-lg); }
   .topbar { padding: 8px 16px !important; }
+  .cot-cmd-trigger span,
+  .cot-cmd-trigger kbd { display: none !important; }
+  .cot-cmd-trigger { min-width: 44px; min-height: 44px; padding: 0 !important; justify-content: center; flex-shrink: 0; }
+  .topbar-actions { gap: 6px !important; }
+  /* A delayed-report badge must not push the health and theme buttons off screen. */
+  .topbar-actions { flex-wrap: wrap; justify-content: flex-end; row-gap: 6px !important; min-width: 0; }
+  .decision-header-meta { flex-wrap: wrap; row-gap: 4px; min-width: 0; }
+  .decision-header-meta { padding: 0 4px 0 0 !important; border-right: 0 !important; }
+  .wc-health-button { padding: 6px 10px !important; max-width: none !important; white-space: nowrap !important; overflow: visible !important; text-overflow: clip !important; }
+  /* Phones show only the status word; the button keeps its full accessible name. */
+  .wc-health-button .wc-health-label { display: none !important; }
   /* Tracks wrap to two rows on phones, so a pill shape no longer fits: card corners,
      with inner pills at 16 - 4 = 12px. */
   html body .instrument-bar:not(#_) { padding-inline: 0 !important; }
@@ -521,7 +1229,14 @@ footer { border-top: 1px solid var(--line) !important; }
   .decision-chips > * { padding: 12px !important; }
   .decision-latest-cot,
   .decision-scanner { padding: 16px !important; }
+  .decision-cot-change-row > :nth-child(even) { align-items: flex-start; text-align: left; }
+  .decision-cot-change-row > :nth-child(odd):not(:first-child) { align-items: flex-end; text-align: right; }
+  .decision-cot-change-row > :nth-child(even) :is(.decision-flow-bar, .decision-pct-bar) b { margin-left: 0; }
+  .decision-cot-change-row > :nth-child(odd):not(:first-child) :is(.decision-flow-bar, .decision-pct-bar) b { margin-left: auto; }
+  .decision-flow-bar,
+  .decision-pct-bar { max-width: 100%; }
   .decision-fold > summary { padding: 16px !important; }
+  .decision-fold-badge { margin-left: 19px; }
   .decision-fold-body { padding: 0 8px 8px !important; }
 }
 @media (prefers-reduced-motion: reduce) {

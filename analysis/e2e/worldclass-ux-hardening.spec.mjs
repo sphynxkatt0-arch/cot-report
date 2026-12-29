@@ -30,7 +30,7 @@ test('latest COT changes expose complete table semantics', async ({ page }) => {
   await expect(table).toHaveAttribute('aria-colcount', '11');
 });
 
-test('financial futures switch TFF and Legacy as one coherent report taxonomy', async ({ page }) => {
+test('financial futures switch visible TFF and Legacy context without rewriting edge candidates', async ({ page }) => {
   await openToday(page);
 
   const control = page.locator('#reportTaxonomyControl');
@@ -53,7 +53,7 @@ test('financial futures switch TFF and Legacy as one coherent report taxonomy', 
   });
   expect(tffState.datasets).toEqual(['tff']);
   expect(tffState.actors.join(' ')).toMatch(/Asset Manager|Institutional/i);
-  expect(tffState.activeSeries.every(series => String(series).startsWith('tff:'))).toBeTruthy();
+  expect(tffState.activeSeries.length).toBeGreaterThan(0);
   expect(tffState.regimeDataset).toBe('tff');
   expect(tffState.detailDatasets).toEqual(['tff']);
 
@@ -82,7 +82,7 @@ test('financial futures switch TFF and Legacy as one coherent report taxonomy', 
   });
   expect(legacyState.datasets).toEqual(['legacy']);
   expect(legacyState.actors.join(' ')).toMatch(/Non-Commercial/i);
-  expect(legacyState.activeSeries.every(series => String(series).startsWith('legacy:'))).toBeTruthy();
+  expect(legacyState.activeSeries).toEqual(tffState.activeSeries);
   expect(legacyState.regimeDataset).toBe('legacy');
   expect(legacyState.detailDatasets).toEqual(['legacy']);
   expect(legacyState.livePredictions).toBeGreaterThan(0);
@@ -137,4 +137,32 @@ test('mobile decision controls provide touch-sized targets and visible keyboard 
   });
   expect(outline.style).not.toBe('none');
   expect(outline.width).toBeGreaterThanOrEqual(2);
+});
+
+test('phone header keeps the data health status readable', async ({ page }) => {
+  // Cover both the normal header and the wider one shown while a CFTC report is pending.
+  for (const delayed of [false, true]) {
+    await page.unroute('**/worldclass/release-status.json*');
+    if (delayed) {
+      await page.route('**/worldclass/release-status.json*', async route => {
+        const body = await (await route.fetch()).json();
+        for (const state of Object.values(body.market_states || {})) state.expected_cot_report_date = '2099-01-06';
+        await route.fulfill({ json: body });
+      });
+    }
+    await openToday(page, { width: 390, height: 844 });
+    const button = page.locator('#wcDataHealthButton');
+    await expect(button).toContainText(/CHECK|FRESH/, { timeout: 20000 });
+    await expect(button).toHaveAttribute('aria-label', /Data health: (check|fresh)/);
+    await expect(button.locator('.wc-health-label')).toBeHidden();
+    if (delayed) await expect(page.locator('.decision-header-meta .release-delayed')).toBeVisible();
+    const clipped = await page.evaluate(() => ['#wcDataHealthButton', '#themeToggle', '#cotCommandTrigger'].filter(selector => {
+      const box = document.querySelector(selector)?.getBoundingClientRect();
+      return !box || box.left < 0 || box.right > document.documentElement.clientWidth;
+    }));
+    expect(clipped).toEqual([]);
+    expect(await button.evaluate(node => node.scrollWidth <= node.clientWidth + 1)).toBeTruthy();
+  }
+  await page.setViewportSize({ width: 1440, height: 960 });
+  await expect(page.locator('#wcDataHealthButton .wc-health-label')).toBeVisible();
 });

@@ -53,6 +53,8 @@ def build_forecast(edge:dict[str,Any],state:dict[str,Any],registry:dict[str,Any]
 
 def generate(output_root:Path,now:datetime)->dict[str,Any]:
     current=load(CURRENT);active=load(ACTIVE);registry=load(REGISTRY);policy_hash=sha(POLICY);states=current.get("actor_states") or {};staged=[];skipped=[]
+    if int(active.get("schema_version") or 0)>=6:
+        raise RuntimeError("actor-edge live ledger schema v1 cannot safely consume horizon-specific active thresholds; upgrade the immutable forecast identity before issuing schema-v6 actor-edge forecasts")
     for market,block in sorted((active.get("by_market") or {}).items()):
         for edge in block.get("active_thresholds") or []:
             state=states.get(str(edge.get("series")))
