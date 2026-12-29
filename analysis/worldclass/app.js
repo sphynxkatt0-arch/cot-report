@@ -567,6 +567,20 @@
     renderAll();
   });
 
+  let dataLoaded = false;
+  function syncLiveCotData() {
+    const live = window.__COT_LIVE_API__ ? window.__COT_WORLDCLASS_BASE__?.COT_DATA : null;
+    if (!live) return false;
+    for (const dataset of ["tff", "legacy"]) {
+      if (live[dataset]) db.COT_DATA[dataset] = structuredClone(live[dataset]);
+    }
+    return true;
+  }
+
+  window.addEventListener("cot:live-api-ready", () => {
+    if (dataLoaded && syncLiveCotData()) renderAll();
+  });
+
   function renderInstrumentTabs() {
     const host = $("#instrumentTabs");
     if (!host) return;
@@ -1236,6 +1250,8 @@
     bindEvents();
     try {
       await loadData();
+      syncLiveCotData();
+      dataLoaded = true;
       state.dataset = chooseDatasetForMarket(state.market, requestedDatasetForMarket(state.market) || "tff");
       state.activeCategories = new Set(categoryKeys());
       state.priceOverlays.add(state.market);

@@ -559,11 +559,12 @@
       console.warn("Live /api/cot unavailable; retaining validated static COT bundle.", error);
       return null;
     });
-    // Never stall initial paint for 30s on a cold /api/cot function: accept a fast
-    // response before boot, and seamlessly overlay late responses in the background.
+    // Never stall initial paint for 30s on a cold /api/cot function. Warm responses
+    // take about 2s, so wait up to 3s before painting; later responses are
+    // overlaid and every surface re-renders on cot:live-api-ready.
     const fastLiveApi = Promise.race([
       liveApiPromise,
-      new Promise(resolve => window.setTimeout(() => resolve(null), 900))
+      new Promise(resolve => window.setTimeout(() => resolve(null), 3000))
     ]);
     let loadedBase = null;
     try {
