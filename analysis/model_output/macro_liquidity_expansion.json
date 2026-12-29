@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
   "model_version": "macro-liquidity-control-room-v1.2",
-  "generated_at_utc": "2026-12-29T20:56:51.796664+00:00",
+  "generated_at_utc": "2026-12-29T21:38:02.540836+00:00",
   "role": "descriptive risk and plumbing context; does not create or reverse COT direction",
-  "source_coverage_ratio": 0.462,
+  "source_coverage_ratio": 0.615,
   "source_coverage_label": "Partial",
   "existing_macro_latest": {
     "date": "2026-12-29",
@@ -49,18 +49,18 @@
     "ig_oas_4w_change": 0.01,
     "dollar_index": 125.375,
     "dollar_4w_change": 1.072,
-    "vix": 15.5,
-    "vix_4w_change": -3.76,
-    "sp500": 7391.26,
-    "nasdaq": 27725.914,
-    "sp500_13w_change_pct": -3.645,
+    "vix": 15.55,
+    "vix_4w_change": -3.71,
+    "sp500": 7393.4,
+    "nasdaq": 27755.77,
+    "sp500_13w_change_pct": -3.617,
     "sp500_forward_5d": null,
     "sp500_forward_10d": null,
     "treasury_issuance_7d": 0.0,
     "treasury_issuance_28d": 0.0,
     "treasury_issuance_next_7d": 0.0,
     "liquidity_plumbing_score": 54.714,
-    "liquidity_score": 56.868,
+    "liquidity_score": 56.858,
     "regime_label": "Supportive",
     "sp500_forward_20d": null,
     "sp500_forward_60d": null,
@@ -96,47 +96,47 @@
     "score_real_yield": 58.42,
     "score_credit": 53.485,
     "score_dollar": 45.333,
-    "score_vix": 61.402,
+    "score_vix": 61.236,
     "macro_regime_score": 0.27,
     "macro_regime_score_label": "Neutral / transition",
     "confidence_score": 40,
     "confidence_label": "low"
   },
   "treasury_cash_context": {
-    "latest_operating_cash_bn": 877.329,
-    "operating_cash_change_5d_bn": -25.601,
-    "operating_cash_change_20d_bn": -46.23400000000004,
-    "latest_flow_date": "2026-12-24",
-    "daily_private_cash_flow_bn": -9.605000000000018,
-    "private_cash_flow_5d_bn": 51.203,
-    "private_cash_flow_20d_bn": 92.4700000000002,
-    "deposits_5d_bn": 1561.071,
-    "withdrawals_5d_bn": 1612.274,
-    "tax_deposits_5d_bn": 120.327,
+    "latest_operating_cash_bn": 947.561,
+    "operating_cash_change_5d_bn": 45.83100000000002,
+    "operating_cash_change_20d_bn": -18.04099999999994,
+    "latest_flow_date": "2026-12-28",
+    "daily_private_cash_flow_bn": -140.463,
+    "private_cash_flow_5d_bn": -91.66299999999998,
+    "private_cash_flow_20d_bn": 36.0840000000002,
+    "deposits_5d_bn": 1678.467,
+    "withdrawals_5d_bn": 1586.804,
+    "tax_deposits_5d_bn": 139.174,
     "top_cash_flow_categories_5d": [
       {
-        "category": "Public Debt Cash Redemp. (Table IIIB)",
-        "private_cash_effect_bn": 669.61
+        "category": "Public Debt Cash Issues (Table IIIB)",
+        "private_cash_effect_bn": -685.03
       },
       {
-        "category": "Public Debt Cash Issues (Table IIIB)",
-        "private_cash_effect_bn": -644.3
+        "category": "Public Debt Cash Redemp. (Table IIIB)",
+        "private_cash_effect_bn": 668.22
       },
       {
         "category": "Taxes - Withheld Individual/FICA",
-        "private_cash_effect_bn": -87.73
-      },
-      {
-        "category": "SSA - Benefits Payments",
-        "private_cash_effect_bn": 32.28
+        "private_cash_effect_bn": -103.98
       },
       {
         "category": "Other",
-        "private_cash_effect_bn": 25.6
+        "private_cash_effect_bn": -45.83
+      },
+      {
+        "category": "SSA - Benefits Payments",
+        "private_cash_effect_bn": 32.19
       },
       {
         "category": "DHS - Customs Duties, Taxes, and Fees",
-        "private_cash_effect_bn": -20.52
+        "private_cash_effect_bn": -20.46
       }
     ],
     "sign_convention": "positive = Treasury withdrawal / private-sector cash injection; negative = Treasury deposit / private-sector cash drain"
@@ -322,7 +322,7 @@
   "pillars": {
     "macro_regime": {
       "label": "Macro risk regime",
-      "score": 56.868,
+      "score": 56.858,
       "state": "Neutral"
     },
     "net_liquidity": {
@@ -383,11 +383,17 @@
     },
     "fiscal_cash_flow": {
       "label": "Daily fiscal cash flow",
-      "score": null,
-      "state": "Unavailable",
-      "coverage": 0.0,
+      "score": 17.9,
+      "state": "Defensive",
+      "coverage": 1.0,
+      "private_cash_flow_5d_bn": -91.66299999999998,
+      "private_cash_flow_20d_bn": 36.0840000000002,
+      "operating_cash_change_5d_bn": 45.83100000000002,
+      "tax_deposits_5d_bn": 139.174,
       "reasons": [
-        "Daily Treasury Statement feeds unavailable"
+        "5d private cash effect -91.7 bn",
+        "5d operating-cash change +45.8 bn",
+        "5d tax deposits 139.2 bn"
       ]
     },
     "auction_absorption": {
@@ -582,15 +588,15 @@
       "dataset": "fiscaldata",
       "source": "U.S. Treasury Fiscal Data \u2014 Daily Treasury Statement",
       "unit": "USD bn",
-      "status": "stale",
+      "status": "fresh",
       "mnemonic": null,
       "resolution": "official fiscaldata API; deterministic TGA closing-balance selection",
-      "latest_date": "2026-12-24",
-      "latest_value": 877.329,
-      "change_short": -25.601,
-      "change_medium": -46.23400000000004,
-      "zscore": -0.8273996881875507,
-      "age_days": 5,
+      "latest_date": "2026-12-28",
+      "latest_value": 947.561,
+      "change_short": 45.83100000000002,
+      "change_medium": -18.04099999999994,
+      "zscore": 0.4433793487655817,
+      "age_days": 1,
       "error": null
     },
     {
@@ -599,15 +605,15 @@
       "dataset": "fiscaldata",
       "source": "U.S. Treasury Fiscal Data \u2014 Daily Treasury Statement",
       "unit": "USD bn",
-      "status": "stale",
+      "status": "fresh",
       "mnemonic": null,
       "resolution": "official fiscaldata API",
-      "latest_date": "2026-12-24",
-      "latest_value": -9.605000000000018,
-      "change_short": 51.203,
-      "change_medium": 92.4700000000002,
-      "zscore": -0.19338372315167277,
-      "age_days": 5,
+      "latest_date": "2026-12-28",
+      "latest_value": -140.463,
+      "change_short": -91.66299999999998,
+      "change_medium": 36.0840000000002,
+      "zscore": -1.9670499407214301,
+      "age_days": 1,
       "error": null
     },
     {
