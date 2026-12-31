@@ -1,12 +1,12 @@
 {
   "schema_version": 1,
   "model_version": "macro-liquidity-control-room-v1.2",
-  "generated_at_utc": "2026-12-30T21:39:56.407042+00:00",
+  "generated_at_utc": "2026-12-31T01:18:39.323436+00:00",
   "role": "descriptive risk and plumbing context; does not create or reverse COT direction",
   "source_coverage_ratio": 0.615,
   "source_coverage_label": "Partial",
   "existing_macro_latest": {
-    "date": "2026-12-30",
+    "date": "2026-12-31",
     "walcl": 6758.063,
     "tga": 872.525,
     "rrp": 0.6,
@@ -16,25 +16,25 @@
     "reserves_to_bank_assets_pct": 14.81,
     "slr_balance_sheet_load": 7827.92,
     "net_liquidity": 5884.938,
-    "net_liquidity_4w_change": 92.706,
-    "net_liquidity_13w_change": 137.492,
+    "net_liquidity_4w_change": 92.77,
+    "net_liquidity_13w_change": 126.303,
     "bank_reserves_4w_change": 44.951,
     "bank_treasury_agency_4w_change": 9.218,
     "slr_balance_sheet_load_4w_change": 54.169,
     "reserves_to_bank_assets_4w_change": 0.231,
     "tga_4w_change": -72.14,
-    "rrp_4w_change": -0.276,
+    "rrp_4w_change": -0.34,
     "sofr": 4.21,
     "effr": 4.14,
     "iorb": 4.15,
     "sofr_iorb_spread": 0.06,
     "effr_iorb_spread": -0.01,
-    "sofr_iorb_spread_4w_change": -0.03,
+    "sofr_iorb_spread_4w_change": 0.03,
     "effr_iorb_spread_4w_change": -0.0,
     "real_yield_10y": 2.9,
     "real_yield_5y": 2.72,
-    "real_yield_4w_change": -0.01,
-    "real_yield_5y_4w_change": 0.0,
+    "real_yield_4w_change": -0.05,
+    "real_yield_5y_4w_change": -0.05,
     "nominal_yield_10y": 5.06,
     "nominal_yield_2y": 4.83,
     "nominal_yield_3m": 4.46,
@@ -46,21 +46,21 @@
     "hy_oas": 3.51,
     "ig_oas": 0.96,
     "hy_oas_4w_change": 0.03,
-    "ig_oas_4w_change": 0.02,
+    "ig_oas_4w_change": 0.03,
     "dollar_index": 125.375,
-    "dollar_4w_change": 0.963,
+    "dollar_4w_change": 0.759,
     "vix": 16.82,
-    "vix_4w_change": -1.56,
+    "vix_4w_change": -1.64,
     "sp500": 7331.44,
     "nasdaq": 27555.184,
-    "sp500_13w_change_pct": -4.183,
+    "sp500_13w_change_pct": -4.37,
     "sp500_forward_5d": null,
     "sp500_forward_10d": null,
     "treasury_issuance_7d": 0.0,
     "treasury_issuance_28d": 0.0,
     "treasury_issuance_next_7d": 0.0,
-    "liquidity_plumbing_score": 57.28,
-    "liquidity_score": 57.905,
+    "liquidity_plumbing_score": 55.836,
+    "liquidity_score": 57.944,
     "regime_label": "Supportive",
     "sp500_forward_20d": null,
     "sp500_forward_60d": null,
@@ -88,18 +88,18 @@
     "tsp_equity_ift_m": 84.0,
     "retirement_flow_signal": -340.0,
     "credit_override": false,
-    "score_net_liquidity": 65.617,
-    "score_bank_reserves": 60.898,
+    "score_net_liquidity": 65.504,
+    "score_bank_reserves": 60.803,
     "score_treasury_supply": 76.277,
-    "score_repo_spread": 33.513,
-    "score_slr_load": 41.585,
-    "score_real_yield": 60.875,
-    "score_credit": 52.038,
-    "score_dollar": 46.572,
-    "score_vix": 54.157,
+    "score_repo_spread": 25.284,
+    "score_slr_load": 41.677,
+    "score_real_yield": 64.846,
+    "score_credit": 51.845,
+    "score_dollar": 48.838,
+    "score_vix": 54.531,
     "macro_regime_score": 0.32,
     "macro_regime_score_label": "Neutral / transition",
-    "confidence_score": 34,
+    "confidence_score": 25,
     "confidence_label": "low"
   },
   "treasury_cash_context": {
@@ -322,12 +322,12 @@
   "pillars": {
     "macro_regime": {
       "label": "Macro risk regime",
-      "score": 57.905,
+      "score": 57.944,
       "state": "Neutral"
     },
     "net_liquidity": {
       "label": "Net liquidity impulse",
-      "value": 92.706,
+      "value": 92.77,
       "unit": "USD bn / 4w",
       "state": "Supportive"
     },
@@ -426,7 +426,7 @@
       "change_short": 0.05000000000000071,
       "change_medium": 0.1900000000000004,
       "zscore": 2.4039208675714825,
-      "age_days": 1,
+      "age_days": 2,
       "error": null
     },
     {
@@ -443,7 +443,7 @@
       "change_short": 0.0,
       "change_medium": 0.27,
       "zscore": 0.8699066254777517,
-      "age_days": 9,
+      "age_days": 10,
       "error": null
     },
     {
@@ -460,7 +460,7 @@
       "change_short": 0.05999999999999961,
       "change_medium": 0.25,
       "zscore": 2.5064383906019607,
-      "age_days": 2,
+      "age_days": 3,
       "error": null
     },
     {
@@ -477,7 +477,7 @@
       "change_short": 158.08082200196986,
       "change_medium": -128.31966934010006,
       "zscore": 1.9126687676770677,
-      "age_days": 1,
+      "age_days": 2,
       "error": null
     },
     {
@@ -528,7 +528,7 @@
       "change_short": -9201.0,
       "change_medium": -9038.0,
       "zscore": -0.3419689704359714,
-      "age_days": 14,
+      "age_days": 15,
       "error": null
     },
     {
@@ -545,7 +545,7 @@
       "change_short": -7154.717641110299,
       "change_medium": 55317.08200285002,
       "zscore": 1.8649522835908536,
-      "age_days": 30,
+      "age_days": 31,
       "error": null
     },
     {
@@ -562,7 +562,7 @@
       "change_short": 104849.63125857012,
       "change_medium": 28657.269741590135,
       "zscore": 1.6993036350143813,
-      "age_days": 30,
+      "age_days": 31,
       "error": null
     },
     {
@@ -579,7 +579,7 @@
       "change_short": 61598.896006839816,
       "change_medium": 54413.89253389998,
       "zscore": -0.2247253171715476,
-      "age_days": 30,
+      "age_days": 31,
       "error": null
     },
     {
@@ -595,8 +595,8 @@
       "latest_value": 913.945,
       "change_short": -2.2619999999999436,
       "change_medium": -117.81799999999987,
-      "zscore": -0.15108519637451356,
-      "age_days": 1,
+      "zscore": -0.14054862501888288,
+      "age_days": 2,
       "error": null
     },
     {
@@ -612,8 +612,8 @@
       "latest_value": 67.23500000000001,
       "change_short": 4.53100000000002,
       "change_medium": 235.6390000000002,
-      "zscore": 0.8937920351617898,
-      "age_days": 1,
+      "zscore": 0.9059159732526377,
+      "age_days": 2,
       "error": null
     },
     {
@@ -630,7 +630,7 @@
       "change_short": -0.00575000000000001,
       "change_medium": 2.308567170013612,
       "zscore": null,
-      "age_days": 83,
+      "age_days": 84,
       "error": null
     }
   ],
